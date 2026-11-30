@@ -565,6 +565,37 @@ export async function loadAnalyticsDataCached(access, { fresh = false } = {}) {
   }
 }
 
+// ─── Analytics Pins ─────────────────────────────────────────
+
+/**
+ * The signed-in user's pinned Analytics reports, in order ([] = none).
+ * null when they could not be read: the page then turns pinning off, so a
+ * save can never replace pins it did not see. Never stops the page.
+ */
+export async function loadAnalyticsPins(access) {
+  const { data, error } = await getSupabaseAdmin()
+    .from("proj_t_analytics_pins")
+    .select("report_keys")
+    .eq("user_id", access.user.userId)
+    .maybeSingle();
+  if (error) {
+    console.error("[loadAnalyticsPins]", error.message);
+    return null;
+  }
+  return data?.report_keys || [];
+}
+
+/** Saves the signed-in user's pinned Analytics reports (one row per user). */
+export async function storeAnalyticsPins(access, reportKeys) {
+  const { error } = await getSupabaseAdmin()
+    .from("proj_t_analytics_pins")
+    .upsert(
+      { user_id: access.user.userId, report_keys: reportKeys, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+  if (error) throw new Error(error.message);
+}
+
 // ─── Runs Loader ────────────────────────────────────────────
 
 // Which runs loadRuns returns (second argument, all optional):

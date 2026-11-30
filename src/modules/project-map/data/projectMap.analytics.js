@@ -798,6 +798,50 @@ export function drillRuns({ runs = [], runStatuses = [], range, pick }) {
   return { kind: "runs", rows };
 }
 
+// ─── Pinned reports ──────────────────────────────────────────────────────────
+
+/**
+ * The fixed name of every report on the page, used to save pins. Titles can
+ * change ("per week" / "per month"), so pins never use them. Do not rename one:
+ * a saved pin with a name that is not listed here is ignored.
+ */
+export const ANALYTICS_REPORT_KEYS = [
+  "projects-by-status", "orders-received", "order-value", "top-dealers", "time-in-status", "order-to-install",
+  "runs", "runs-kept-date", "repairs",
+  "open-value", "building-categories", "average-order-value", "orders-by-state", "projects-not-updated", "customer-care",
+  "stops-per-run", "run-value", "planned-miles", "planned-hours", "team-workload", "install-days",
+];
+
+/** Pinned report names made safe: known names only, each once, in the given order. */
+export function normalizeAnalyticsPins(keys) {
+  const list = Array.isArray(keys) ? keys : [];
+  return [...new Set(list)].filter((key) => ANALYTICS_REPORT_KEYS.includes(key));
+}
+
+/** The pins with one report moved a step earlier (-1) or later (1). */
+export function moveAnalyticsPin(pins, key, step) {
+  const from = pins.indexOf(key);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= pins.length) return pins;
+  const next = [...pins];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
+
+/**
+ * Splits the page's headings and reports into the pinned reports (in pin
+ * order) and the rest. A heading with no report left under it is dropped.
+ * items: [{ heading: true } | { key }] in page order, with anything else kept.
+ */
+export function arrangeAnalyticsReports(items, pins) {
+  const byKey = new Map(items.filter((item) => item.key).map((item) => [item.key, item]));
+  const pinned = pins.map((key) => byKey.get(key)).filter(Boolean);
+  const isPinned = new Set(pinned);
+  const left = items.filter((item) => !isPinned.has(item));
+  const rest = left.filter((item, index) => !item.heading || (index + 1 < left.length && !left[index + 1].heading));
+  return { pinned, rest };
+}
+
 // ─── Worked out on the server ────────────────────────────────────────────────
 
 /** Filters from the browser made safe: a known period and plain text. */

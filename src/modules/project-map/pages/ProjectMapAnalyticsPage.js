@@ -13,9 +13,9 @@
  *   - Do NOT wrap JSX in try/catch (causes a React lint error).
  */
 import { Suspense } from "react";
-import { loadAnalyticsDataCached, loadPageAccess, loadProjectStatusTabAccess } from "../data/projectMap.server";
+import { loadAnalyticsDataCached, loadAnalyticsPins, loadPageAccess, loadProjectStatusTabAccess } from "../data/projectMap.server";
 import { PROJECT_MAP_PAGES } from "../data/projectMap.data";
-import { analyticsFiltersFromAddress, buildAnalyticsReports } from "../data/projectMap.analytics";
+import { analyticsFiltersFromAddress, buildAnalyticsReports, normalizeAnalyticsPins } from "../data/projectMap.analytics";
 import ProjectMapAccessBlocked from "../components/ProjectMapAccessBlocked";
 import ProjectMapAnalyticsView from "./ProjectMapAnalyticsView";
 
@@ -65,7 +65,10 @@ async function AnalyticsContent({ searchParams }) {
   }
 
   // Opening the page always reads fresh data (and keeps it for quick filter changes).
-  const data = await loadAnalyticsDataCached(access, { fresh: true });
+  const [data, pins] = await Promise.all([
+    loadAnalyticsDataCached(access, { fresh: true }),
+    loadAnalyticsPins(access),
+  ]);
   // The filters in the page address (a reloaded or shared link), else the defaults.
   const filters = analyticsFiltersFromAddress((await searchParams) || {});
   const initialReports = buildAnalyticsReports(data, filters, new Date().toISOString().slice(0, 10));
@@ -73,6 +76,7 @@ async function AnalyticsContent({ searchParams }) {
   return (
     <ProjectMapAnalyticsView
       initialReports={initialReports}
+      initialPins={pins ? normalizeAnalyticsPins(pins) : null}
       buildingCategories={data.buildingCategories}
       pageAccess={{ map: canOpenMap, runMaster: canOpenRunMaster, calendar: canOpenCalendar }}
     />

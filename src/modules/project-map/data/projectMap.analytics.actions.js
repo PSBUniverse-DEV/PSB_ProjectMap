@@ -8,9 +8,9 @@
  * right after are quick; Refresh asks for fresh data.
  * Same access as the page: a Project Map role and the Analytics page card.
  */
-import { loadAnalyticsDataCached, loadPageAccess, loadProjectStatusTabAccess } from "./projectMap.server";
+import { loadAnalyticsDataCached, loadPageAccess, loadProjectStatusTabAccess, storeAnalyticsPins } from "./projectMap.server";
 import { PROJECT_MAP_PAGES } from "./projectMap.data";
-import { buildAnalyticsList, buildAnalyticsReports } from "./projectMap.analytics";
+import { buildAnalyticsList, buildAnalyticsReports, normalizeAnalyticsPins } from "./projectMap.analytics";
 
 async function requireAnalyticsAccess() {
   const access = await loadProjectStatusTabAccess();
@@ -32,6 +32,17 @@ export async function loadAnalyticsReports(filters = {}, options = {}) {
   const access = await requireAnalyticsAccess();
   const data = await loadAnalyticsDataCached(access, { fresh: options?.fresh === true });
   return buildAnalyticsReports(data, filters, todayKey());
+}
+
+/**
+ * Saves the pinned reports, in order, and returns what was saved. Always for
+ * the signed-in user: the browser never says whose pins they are.
+ */
+export async function saveAnalyticsPins(reportKeys = []) {
+  const access = await requireAnalyticsAccess();
+  const pins = normalizeAnalyticsPins(reportKeys);
+  await storeAnalyticsPins(access, pins);
+  return pins;
 }
 
 /** The projects or runs behind one clicked bar, cell or table row. */

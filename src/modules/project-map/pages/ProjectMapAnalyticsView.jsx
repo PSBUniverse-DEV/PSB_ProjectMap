@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { startNavbarLoader } from "@/shared/utils/navbar-loader";
 import { PROJECT_MAP_PAGES, formatDisplayDate } from "../data/projectMap.data";
-import { ANALYTICS_RANGES, DEFAULT_ANALYTICS_RANGE, NEUTRAL_COLOR, WEEKDAYS, analyticsAddress } from "../data/projectMap.analytics";
+import { toastError } from "@/shared/components/ui";
+import { ANALYTICS_RANGES, DEFAULT_ANALYTICS_RANGE, NEUTRAL_COLOR, WEEKDAYS, analyticsAddress, moveAnalyticsPin } from "../data/projectMap.analytics";
 
 // Keeps the filters in the page address without reloading the page and
 // without adding a Back-button step, so a reload or shared link shows the same view.
 function showFiltersInAddress(filters) {
   window.history.replaceState(null, "", `${PROJECT_MAP_PAGES.analytics}${analyticsAddress(filters)}`);
 }
-import { loadAnalyticsList, loadAnalyticsReports } from "../data/projectMap.analytics.actions";
+import { loadAnalyticsList, loadAnalyticsReports, saveAnalyticsPins } from "../data/projectMap.analytics.actions";
+import AnalyticsReportGrid from "../components/analytics/AnalyticsReportGrid";
 import AnalyticsDrillModal from "../components/analytics/AnalyticsDrillModal";
 import AnalyticsChartCard from "../components/analytics/AnalyticsChartCard";
 import AnalyticsHeatmap from "../components/analytics/AnalyticsHeatmap";
@@ -61,7 +63,7 @@ const labelStyle = { display: "flex", alignItems: "center", gap: "4px" };
 // The filters as one text key, to remember the results per filter set.
 const filterKey = (filters) => `${filters.rangeKey}|${filters.state}|${filters.categoryId}`;
 
-export default function ProjectMapAnalyticsView({ initialReports, buildingCategories = [], pageAccess = null }) {
+export default function ProjectMapAnalyticsView({ initialReports, initialPins = null, buildingCategories = [], pageAccess = null }) {
   const router = useRouter();
   const [rangeKey, setRangeKey] = useState(initialReports?.filters?.rangeKey || DEFAULT_ANALYTICS_RANGE);
   const [state, setState] = useState(initialReports?.filters?.state || "");
@@ -79,6 +81,47 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
   const listRequest = useRef(0);
   const canOpenPage = (key) => !pageAccess || pageAccess[key] === true;
   const openPage = (path) => { startNavbarLoader(); router.push(path); };
+
+  // The user's pinned reports, in order (null = could not be read: pinning off).
+  const [pins, setPins] = useState(initialPins);
+  const [pinMessage, setPinMessage] = useState("");
+  const savedPins = useRef(initialPins);
+  const pinRequest = useRef(0);
+  const pinSaving = useRef(Promise.resolve());
+
+  // Shows the new pins at once and saves them. Saves run one after another and
+  // only the newest is sent, so quick clicks cannot be saved out of order. If
+  // saving fails, the last saved pins come back.
+  const changePins = (next, key, action, message) => {
+    setPins(next);
+    setPinMessage(message);
+    pinRequest.current += 1;
+    const request = pinRequest.current;
+    pinSaving.current = pinSaving.current.then(async () => {
+      if (request !== pinRequest.current) return;
+      try {
+        savedPins.current = await saveAnalyticsPins(next);
+      } catch {
+        if (request !== pinRequest.current) return;
+        setPins(savedPins.current);
+        setPinMessage("");
+        toastError("Your pinned reports could not be saved. Please try again.", "Analytics");
+      }
+    });
+    // A report that moves on the page loses the keyboard focus: give it back.
+    requestAnimationFrame(() => {
+      const card = document.querySelector(`[data-report-key="${key}"]`);
+      const button = card?.querySelector(`[data-pin-action="${action}"]:not(:disabled)`) || card?.querySelector('[data-pin-action="toggle"]');
+      button?.focus({ preventScroll: true });
+    });
+  };
+  const togglePin = (key) => {
+    const pinned = pins.includes(key);
+    changePins(pinned ? pins.filter((item) => item !== key) : [...pins, key], key, "toggle", pinned ? "Report unpinned." : "Report pinned.");
+  };
+  const movePin = (key, step) => {
+    changePins(moveAnalyticsPin(pins, key, step), key, step < 0 ? "back" : "forward", step < 0 ? "Report moved earlier." : "Report moved later.");
+  };
 
   // Changes one or more filters and shows the reports for them. Only the
   // newest request may update the page.
@@ -274,8 +317,12 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
       </p>
 
       {/* Reports */}
-      <div aria-busy={updating} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "10px", opacity: updating ? 0.55 : 1, transition: "opacity 0.15s" }}>
+      <span className="visually-hidden" role="status">{pinMessage}</span>
+      <AnalyticsReportGrid pins={pins} onToggle={togglePin} onMove={movePin} headingStyle={sectionTitleStyle} aria-busy={updating} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "10px", opacity: updating ? 0.55 : 1, transition: "opacity 0.15s" }}>
+        <h3 style={sectionTitleStyle}>Overview</h3>
+
         <AnalyticsChartCard
+          reportKey="projects-by-status"
           title="Projects by status"
           onRowClick={(row) => openDrill(pickStatus(row))}
           note="Right now, in Setup order. Hover a bar for its value."
@@ -305,6 +352,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="orders-received"
           title={`Orders received per ${period}`}
           onRowClick={(row) => openDrill(pickOrders(row))}
           note="How many orders came in."
@@ -327,6 +375,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="order-value"
           title={`Order value per ${period}`}
           onRowClick={(row) => openDrill(pickOrders(row))}
           note="Total subtotal of the orders that came in."
@@ -349,6 +398,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="top-dealers"
           title="Top dealers"
           onRowClick={(row) => openDrill(pickDealer(row))}
           note="By value of orders in the period (the project's Dealer box)."
@@ -378,6 +428,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="time-in-status"
           title="Time spent in each status"
           note="Average days a project stayed in a status before moving on, for moves in the period. Only stays that started after status history began are counted."
           rows={statusTimes}
@@ -409,6 +460,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="order-to-install"
           title={`Order to install, per ${period}`}
           note={installSpeed.overall.count
             ? `Days from order to installed. Overall: ${installSpeed.overall.average} average, ${installSpeed.overall.median} median (${number(installSpeed.overall.count)} projects).`
@@ -436,6 +488,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="runs"
           title={`Runs per ${runsByPeriod.weekly ? "week" : "month"}`}
           onRowClick={(row) => openRunDrill(pickRunPeriod(runs)(row))}
           note="By run status, in each status's Setup colour. All runs."
@@ -476,6 +529,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="runs-kept-date"
           title="Runs that kept their first date"
           onRowClick={(row) => openRunDrill(pickRunPeriod(activeRuns)(row))}
           note={schedule.keptPercent == null
@@ -503,6 +557,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="repairs"
           title={`Repairs per ${repairs.weekly ? "week" : "month"}`}
           note="Opened = moved into a repair status. Repaired = moved into a finished repair status."
           rows={hasAny(repairs.rows, ["opened", "repaired"]) ? repairs.rows : []}
@@ -529,6 +584,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         <h3 style={sectionTitleStyle}>More on projects</h3>
 
         <AnalyticsChartCard
+          reportKey="open-value"
           title="Open value by status"
           onRowClick={(row) => openDrill(pickOpenStatus(row))}
           note="Total subtotal of open projects in each status, right now."
@@ -554,6 +610,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="building-categories"
           title="Building categories"
           onRowClick={(row) => openDrill(pickCategory(row))}
           note="Orders in the period by building category, highest value first."
@@ -579,6 +636,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="average-order-value"
           title={`Average order value per ${valueTrend.weekly ? "week" : "month"}`}
           note="Average and median subtotal of the orders that came in (orders with a subtotal)."
           rows={hasAny(valueTrend.rows, ["count"]) ? valueTrend.rows : []}
@@ -603,6 +661,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="orders-by-state"
           title="Orders by state"
           onRowClick={(row) => openDrill(pickState(row))}
           note="Orders in the period per state, most orders first."
@@ -628,6 +687,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="projects-not-updated"
           title="Projects not updated"
           onRowClick={canOpenPage("map") ? openOnMap : null}
           note={`${number(stale.rows.length)} open projects not updated for ${staleAfterDays} days or more (same rule as the bell), per status. Table lists them, oldest first.`}
@@ -655,6 +715,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="customer-care"
           title="Customer care progress"
           onRowClick={(row) => openDrill(pickCare(row))}
           note="Open projects per welcome call, confirmation and permit status, right now."
@@ -681,6 +742,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         <h3 style={sectionTitleStyle}>More on runs</h3>
 
         <AnalyticsChartCard
+          reportKey="stops-per-run"
           title={`Average stops per run, per ${runPeriod}`}
           onRowClick={(row) => openRunDrill(pickRunPeriod(activeRuns)(row))}
           note="How many stops a run had on average. Cancelled runs are left out."
@@ -705,6 +767,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="run-value"
           title={`Run value per ${runPeriod}`}
           onRowClick={(row) => openRunDrill(pickRunPeriod(activeRuns)(row))}
           note="Total planned value of the runs (from each run's route estimate). Cancelled runs are left out."
@@ -728,6 +791,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="planned-miles"
           title={`Planned miles per ${runPeriod}`}
           onRowClick={(row) => openRunDrill(pickRunPeriod(activeRuns)(row))}
           note={`From each run's route estimate. ${number(travel.runsWithMiles)} of ${number(travel.runs)} runs in the period have miles.`}
@@ -751,6 +815,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="planned-hours"
           title={`Planned drive hours per ${runPeriod}`}
           onRowClick={(row) => openRunDrill(pickRunPeriod(activeRuns)(row))}
           note="From each run's route estimate. Cancelled runs are left out."
@@ -774,6 +839,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="team-workload"
           title="Team workload"
           onRowClick={(row) => openRunDrill(pickTeam(row))}
           note="Runs in the period per team (the run's Team box), most runs first. Cancelled runs are left out."
@@ -802,6 +868,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
         </AnalyticsChartCard>
 
         <AnalyticsChartCard
+          reportKey="install-days"
           title="Install days"
           note={`Projects by the weekday and week of their Arrival From date (${number(installDays.total)} in the period). Darker = more. Point at a day for its count.`}
           rows={installDays.total > 0 ? installWeeks : []}
@@ -820,7 +887,7 @@ export default function ProjectMapAnalyticsView({ initialReports, buildingCatego
             onPick={(day) => openDrill({ report: "installDay", key: day, title: `Installs on ${formatDisplayDate(day)}` })}
           />
         </AnalyticsChartCard>
-      </div>
+      </AnalyticsReportGrid>
 
       <AnalyticsDrillModal key={drill?.id ?? "closed"} drill={drill} onClose={() => setDrill(null)} canOpenMap={canOpenPage("map")} />
     </div>

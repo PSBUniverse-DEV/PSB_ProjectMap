@@ -25,7 +25,8 @@ function todayKey() {
 }
 
 /**
- * Every Analytics report for these filters: { rangeKey, state, categoryId }.
+ * Every Analytics report for these filters: { rangeKey, from, to, state, categoryId }
+ * (from / to are used for the "custom" period only).
  * options.fresh: read the database again instead of the 60-second copy.
  */
 export async function loadAnalyticsReports(filters = {}, options = {}) {

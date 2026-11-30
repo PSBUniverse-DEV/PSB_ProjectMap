@@ -6,7 +6,10 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Responsive
 import { startNavbarLoader } from "@/shared/utils/navbar-loader";
 import { PROJECT_MAP_PAGES, formatDisplayDate } from "../data/projectMap.data";
 import { toastError } from "@/shared/components/ui";
-import { ANALYTICS_RANGES, DEFAULT_ANALYTICS_RANGE, NEUTRAL_COLOR, WEEKDAYS, analyticsAddress, moveAnalyticsPin } from "../data/projectMap.analytics";
+import {
+  ANALYTICS_RANGES, DATE_RANGE_MAX, DATE_RANGE_MIN, DEFAULT_ANALYTICS_RANGE, NEUTRAL_COLOR, WEEKDAYS,
+  analyticsAddress, dateRangeProblem, moveAnalyticsPin, normalizeAnalyticsFilters,
+} from "../data/projectMap.analytics";
 
 // Keeps the filters in the page address without reloading the page and
 // without adding a Back-button step, so a reload or shared link shows the same view.
@@ -61,11 +64,18 @@ const selectStyle = { border: "1px solid #e2e8f0", borderRadius: "3px", padding:
 const labelStyle = { display: "flex", alignItems: "center", gap: "4px" };
 
 // The filters as one text key, to remember the results per filter set.
-const filterKey = (filters) => `${filters.rangeKey}|${filters.state}|${filters.categoryId}`;
+const filterKey = (filters) => `${filters.rangeKey}|${filters.from}|${filters.to}|${filters.state}|${filters.categoryId}`;
+
+// The From / To boxes for these filters: shown for the "Date range" period only.
+const dateBoxesOf = (filters) => (filters?.rangeKey === "custom" ? { from: filters.from, to: filters.to } : null);
 
 export default function ProjectMapAnalyticsView({ initialReports, initialPins = null, buildingCategories = [], pageAccess = null }) {
   const router = useRouter();
   const [rangeKey, setRangeKey] = useState(initialReports?.filters?.rangeKey || DEFAULT_ANALYTICS_RANGE);
+  // "Date range": the dates in use, and what is in the From / To boxes (null =
+  // boxes hidden). The boxes change the reports only when Apply is clicked.
+  const [dates, setDates] = useState({ from: initialReports?.filters?.from || "", to: initialReports?.filters?.to || "" });
+  const [dateBoxes, setDateBoxes] = useState(() => dateBoxesOf(initialReports?.filters));
   const [state, setState] = useState(initialReports?.filters?.state || "");
   const [categoryId, setCategoryId] = useState(initialReports?.filters?.categoryId || "");
   // Click-through: the list shown in the pop-up, or null.
@@ -127,8 +137,11 @@ export default function ProjectMapAnalyticsView({ initialReports, initialPins = 
   // newest request may update the page.
   // options.fresh (Refresh): skip remembered results and the server's short-lived copy.
   const applyFilters = async (changes, { fresh = false } = {}) => {
-    const filters = { rangeKey, state, categoryId, ...changes };
+    const filters = normalizeAnalyticsFilters({ rangeKey, ...dates, state, categoryId, ...changes });
     setRangeKey(filters.rangeKey);
+    setDates({ from: filters.from, to: filters.to });
+    // Dates still being typed stay when another filter changes.
+    if (changes.rangeKey) setDateBoxes(dateBoxesOf(filters));
     setState(filters.state);
     setCategoryId(filters.categoryId);
     showFiltersInAddress(filters);
@@ -152,6 +165,9 @@ export default function ProjectMapAnalyticsView({ initialReports, initialPins = 
         // Put the filters back to the ones the charts still show, so lists
         // opened from the charts match them.
         setRangeKey(reports.filters.rangeKey);
+        setDates({ from: reports.filters.from, to: reports.filters.to });
+        // Typed dates stay in the boxes, so Apply can simply be clicked again.
+        setDateBoxes((boxes) => boxes || dateBoxesOf(reports.filters));
         setState(reports.filters.state);
         setCategoryId(reports.filters.categoryId);
         showFiltersInAddress(reports.filters);
@@ -192,7 +208,7 @@ export default function ProjectMapAnalyticsView({ initialReports, initialPins = 
     const request = listRequest.current;
     setDrill({ id: request, title, kind: click.kind, rows: [], loading: true });
     try {
-      const result = await loadAnalyticsList(click, { rangeKey, state, categoryId });
+      const result = await loadAnalyticsList(click, { rangeKey, ...dates, state, categoryId });
       if (request === listRequest.current) setDrill({ id: request, title, ...result });
     } catch (err) {
       if (request === listRequest.current) setDrill({ id: request, title, kind: click.kind, rows: [], error: err?.message || "Could not load the list." });
@@ -240,7 +256,19 @@ export default function ProjectMapAnalyticsView({ initialReports, initialPins = 
   };
   const sectionTitleStyle = { gridColumn: "1 / -1", margin: "8px 0 0", fontSize: "13px", fontWeight: 600, color: "#475569" };
   const period = orders.weekly ? "week" : "month";
-  const filtersChanged = state || categoryId || rangeKey !== DEFAULT_ANALYTICS_RANGE;
+  const filtersChanged = state || categoryId || rangeKey !== DEFAULT_ANALYTICS_RANGE || dateBoxes;
+  // "Date range" opens the From / To boxes, filled with the period on screen.
+  const pickPeriod = (key) => {
+    if (key === "custom") setDateBoxes({ from: range.from, to: range.to });
+    else applyFilters({ rangeKey: key });
+  };
+  const dateProblem = dateBoxes ? dateRangeProblem(dateBoxes.from, dateBoxes.to) : "";
+  const datesInUse = Boolean(dateBoxes) && rangeKey === "custom" && dateBoxes.from === dates.from && dateBoxes.to === dates.to;
+  const applyDates = (event) => {
+    event.preventDefault();
+    if (dateProblem || datesInUse) return;
+    applyFilters({ rangeKey: "custom", ...dateBoxes });
+  };
 
   return (
     <div style={{ padding: "10px", background: "#f8fafc", minHeight: "100vh" }}>
@@ -267,10 +295,26 @@ export default function ProjectMapAnalyticsView({ initialReports, initialPins = 
       <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", background: "#fff", border: "1px solid #e2e8f0", borderRadius: "4px", padding: "6px 8px", marginBottom: "10px", fontSize: "12px", color: "#334155" }}>
         <label style={labelStyle}>
           Period
-          <select value={rangeKey} onChange={(event) => applyFilters({ rangeKey: event.target.value })} style={selectStyle}>
+          <select value={dateBoxes ? "custom" : rangeKey} onChange={(event) => pickPeriod(event.target.value)} style={selectStyle}>
             {ANALYTICS_RANGES.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
           </select>
         </label>
+        {dateBoxes && (
+          <form onSubmit={applyDates} noValidate style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <label style={labelStyle}>
+              From
+              <input type="date" value={dateBoxes.from} min={DATE_RANGE_MIN} max={DATE_RANGE_MAX} onChange={(event) => setDateBoxes({ ...dateBoxes, from: event.target.value })} style={selectStyle} />
+            </label>
+            <label style={labelStyle}>
+              To
+              <input type="date" value={dateBoxes.to} min={DATE_RANGE_MIN} max={DATE_RANGE_MAX} onChange={(event) => setDateBoxes({ ...dateBoxes, to: event.target.value })} style={selectStyle} />
+            </label>
+            <button type="submit" style={{ ...navButtonStyle, opacity: dateProblem || datesInUse ? 0.5 : 1 }} disabled={Boolean(dateProblem) || datesInUse}>Apply</button>
+            <span role="status" style={{ fontSize: "11px", color: dateProblem ? "#991b1b" : "#64748b" }}>
+              {dateProblem || (datesInUse ? "" : "Click Apply to use these dates.")}
+            </span>
+          </form>
+        )}
         <label style={labelStyle}>
           State
           <select value={state} onChange={(event) => applyFilters({ state: event.target.value })} style={selectStyle}>

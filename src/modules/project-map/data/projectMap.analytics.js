@@ -25,8 +25,14 @@ export const ANALYTICS_RANGES = [
   { key: "12m", label: "Last 12 months" },
   { key: "ytd", label: "This year" },
   { key: "all", label: "All time" },
+  { key: "custom", label: "Date range" },
 ];
 export const DEFAULT_ANALYTICS_RANGE = "12m";
+// Limits for the "Date range" period: they stop typing slips such as the year
+// 0026, and ranges too long to draw.
+export const DATE_RANGE_MIN = "2000-01-01";
+export const DATE_RANGE_MAX = "2099-12-31";
+const DATE_RANGE_MAX_DAYS = 3660;
 
 /** "YYYY-MM-DD" of a date or timestamp value, or "" when there is none. */
 export function dayKey(value) {
@@ -51,8 +57,28 @@ export function daysBetween(a, b) {
   return Math.round((fromKey(b).getTime() - fromKey(a).getTime()) / DAY_MS);
 }
 
-/** { from, to } day keys for a range key; "all" starts at the earliest day in the data. */
-export function rangeDates(rangeKey, todayKey, earliestKey) {
+/** Whether the text is a real "YYYY-MM-DD" day ("2026-02-30" is not). */
+function isRealDay(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const date = fromKey(key);
+  return !Number.isNaN(date.getTime()) && toKey(date) === key;
+}
+
+/** What is wrong with a "Date range" period, in words for the user, or "" when it is fine. */
+export function dateRangeProblem(from, to) {
+  if (!from || !to) return "Pick both dates.";
+  if (!isRealDay(from) || !isRealDay(to)) return "Pick real dates.";
+  if ([from, to].some((day) => day < DATE_RANGE_MIN || day > DATE_RANGE_MAX)) return "Pick dates from 2000 to 2099.";
+  if (from > to) return "From must be on or before To.";
+  if (daysBetween(from, to) + 1 > DATE_RANGE_MAX_DAYS) return "Pick 10 years or less.";
+  return "";
+}
+
+/**
+ * { from, to } day keys for a range key; "all" starts at the earliest day in
+ * the data; "custom" (Date range) uses the picked dates, which can be in the future.
+ */
+export function rangeDates(rangeKey, todayKey, earliestKey, picked = {}) {
   const today = fromKey(todayKey);
   const monthsBack = (months) =>
     toKey(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - months, today.getUTCDate() + 1)));
@@ -67,6 +93,8 @@ export function rangeDates(rangeKey, todayKey, earliestKey) {
       return { from: `${todayKey.slice(0, 4)}-01-01`, to: todayKey };
     case "all":
       return { from: earliestKey && earliestKey < todayKey ? earliestKey : todayKey, to: todayKey };
+    case "custom":
+      return { from: picked.from, to: picked.to };
     default:
       return { from: monthsBack(12), to: todayKey };
   }
@@ -844,10 +872,21 @@ export function arrangeAnalyticsReports(items, pins) {
 
 // ─── Worked out on the server ────────────────────────────────────────────────
 
-/** Filters from the browser made safe: a known period and plain text. */
+/**
+ * Filters from the browser made safe: a known period and plain text. from / to
+ * are kept for "custom" (Date range) only; with dates that cannot be used, it
+ * becomes the default period.
+ */
 export function normalizeAnalyticsFilters(filters = {}) {
-  const rangeKey = ANALYTICS_RANGES.some((item) => item.key === filters?.rangeKey) ? filters.rangeKey : DEFAULT_ANALYTICS_RANGE;
-  return { rangeKey, state: String(filters?.state || ""), categoryId: String(filters?.categoryId || "") };
+  let rangeKey = ANALYTICS_RANGES.some((item) => item.key === filters?.rangeKey) ? filters.rangeKey : DEFAULT_ANALYTICS_RANGE;
+  let from = String(filters?.from || "");
+  let to = String(filters?.to || "");
+  if (rangeKey === "custom" && dateRangeProblem(from, to)) rangeKey = DEFAULT_ANALYTICS_RANGE;
+  if (rangeKey !== "custom") {
+    from = "";
+    to = "";
+  }
+  return { rangeKey, from, to, state: String(filters?.state || ""), categoryId: String(filters?.categoryId || "") };
 }
 
 /**
@@ -856,7 +895,9 @@ export function normalizeAnalyticsFilters(filters = {}) {
  */
 export function analyticsFiltersFromAddress(params = {}) {
   const one = (value) => (Array.isArray(value) ? value[0] : value);
-  return normalizeAnalyticsFilters({ rangeKey: one(params?.period), state: one(params?.state), categoryId: one(params?.category) });
+  return normalizeAnalyticsFilters({
+    rangeKey: one(params?.period), from: one(params?.from), to: one(params?.to), state: one(params?.state), categoryId: one(params?.category),
+  });
 }
 
 /** The page-address query for these filters ("" for the defaults), e.g. "?period=3m&state=Michigan". */
@@ -864,6 +905,10 @@ export function analyticsAddress(filters = {}) {
   const clean = normalizeAnalyticsFilters(filters);
   const params = new URLSearchParams();
   if (clean.rangeKey !== DEFAULT_ANALYTICS_RANGE) params.set("period", clean.rangeKey);
+  if (clean.rangeKey === "custom") {
+    params.set("from", clean.from);
+    params.set("to", clean.to);
+  }
   if (clean.state) params.set("state", clean.state);
   if (clean.categoryId) params.set("category", clean.categoryId);
   const query = params.toString();
@@ -879,7 +924,7 @@ export function analyticsAddress(filters = {}) {
 function analyticsContext(data, filters, todayKey) {
   const { projects = [], runs = [], runStatuses = [], settings = [] } = data;
   return {
-    range: rangeDates(filters.rangeKey, todayKey, earliestDay(projects, runs)),
+    range: rangeDates(filters.rangeKey, todayKey, earliestDay(projects, runs), filters),
     shown: filterProjects(projects, filters),
     activeRuns: runs.filter((run) => runStatusKeyByName(runStatuses, run.status) !== "cancelled"),
     staleAfterDays: getStaleAfterDays(settings),

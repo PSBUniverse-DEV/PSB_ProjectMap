@@ -25,12 +25,28 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 :::guide-control project-search
 :::
 
+#### Examples to try in map search
+
+Try **one example at a time** in the map search above the map:
+
+- Street address: `1234 Main St, Ashland, OH`
+- City and state: `Ashland, OH`
+- ZIP code: `44805`
+- Place or business name: `Ashland University`
+- Decimal coordinates: `40.8612, -82.3201` — latitude comes first, longitude second.
+- Degrees/minutes/seconds: `40°51'40.3"N 82°19'12.4"W`
+- Google Maps place link: `https://www.google.com/maps/place/Ashland+University/@40.8612,-82.3201,15z`
+
+Google Maps links need to include coordinates for this search to read them; not every Google Maps link will work. These examples are for the **map search above the map**, not the **Project Address** field inside the project form.
+
+The map search finds a location. For example, **Ashland University** is a place to search for. **Client Name** in the project form is the customer or business name; use a fictional name such as `Sample Farm Co.`. After you select a map result, the pin popup offers **Create Project** when your role has project-creation access. Choosing it opens the form with **Project Address** pre-filled from that result. Confirm the address, then choose a **Project Status** from the options available to your account.
+
 1. Open **Projects**.
 2. In the map search, enter an address, city, ZIP code, place name, coordinates, or a Google Maps link.
 3. Press Enter or choose **Search**, then choose the matching result to place a pin.
-4. Choose **Create Project**.
-5. Fill in the required fields marked with an asterisk, including **Client Name**, **Project Address**, and **Project Status**.
-6. Add any other details you have, then choose **Create Project** to save.
+4. In the popup attached to the selected map pin, choose **Create Project**.
+5. Enter a **Client Name**, such as `Sample Farm Co.`. Confirm the pre-filled **Project Address**, then choose an available **Project Status**.
+6. Fill in any other required fields marked with an asterisk, add any other details you have, then choose **Create Project** to save.
 
 **You should see:** The new project in the project list and a pin at its location.
 

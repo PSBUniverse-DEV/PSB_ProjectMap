@@ -782,6 +782,90 @@ h4.subheading { font-size: 15px; }
   flex: 1 1 220px;
 }
 
+.guideShell .guidePreviewExamples {
+  min-width: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.guideShell .guidePreviewExamples ul {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+
+.guideShell .guidePreviewExamples li {
+  margin: 4px 0;
+}
+
+.guideShell .guidePreviewExamples code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.guideShell .guidePreviewExamples .guidePreviewLongExample {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: normal;
+}
+
+.guideShell .guidePreviewExamples p {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.guideShell .guidePreviewSelectedResult,
+.guideShell .guidePreviewForm {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce8f1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+}
+
+.guideShell .guidePreviewMapPopup {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+.guideShell .guidePreviewPin {
+  flex: 0 0 auto;
+  font-size: 22px;
+}
+
+.guideShell .guidePreviewPopupCard {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 340px);
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+  color: #1e293b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.guideShell .guidePreviewForm > strong {
+  color: #1e293b;
+}
+
+.guideShell .guidePreviewNote {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .guideShell .guidePreviewGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

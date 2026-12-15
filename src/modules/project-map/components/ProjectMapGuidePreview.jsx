@@ -53,7 +53,40 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <input readOnly value="" placeholder="Search by address, city, ZIP, place name, coordinates, or Google Maps link" />
             <button type="button" disabled>Search</button>
           </div>
-          <button type="button" disabled>Create Project</button>
+          <div className={styles.guidePreviewExamples}>
+            <strong>Try one search at a time:</strong>
+            <ul>
+              <li>Street address: <code>1234 Main St, Ashland, OH</code></li>
+              <li>City and state: <code>Ashland, OH</code></li>
+              <li>ZIP code: <code>44805</code></li>
+              <li>Place or business: <code>Ashland University</code></li>
+              <li>Decimal coordinates (latitude, longitude): <code>40.8612, -82.3201</code></li>
+              <li>Degrees/minutes/seconds: <code>{`40°51'40.3"N 82°19'12.4"W`}</code></li>
+              <li>Google Maps place link: <code className={styles.guidePreviewLongExample}>https://www.google.com/maps/place/Ashland+University/@40.8612,-82.3201,15z</code></li>
+            </ul>
+            <p>Maps links need coordinates; not every link works. These examples are for map search, not the Project Address field.</p>
+          </div>
+          <div className={styles.guidePreviewSelectedResult}>
+            <strong>Selected map result</strong>
+            <span>Ashland University, Ashland, Ohio, United States</span>
+          </div>
+          <div className={styles.guidePreviewMapPopup}>
+            <span className={styles.guidePreviewPin} aria-hidden="true">📍</span>
+            <div className={styles.guidePreviewPopupCard}>
+              <strong>Ashland University, Ashland, Ohio, United States</strong>
+              <button type="button" disabled>Create Project</button>
+            </div>
+          </div>
+          <div className={styles.guidePreviewForm}>
+            <strong>Example project form</strong>
+            <div className={styles.guidePreviewGrid}>
+              <Field label="Client Name *" value="Sample Farm Co." />
+              <Field label="Project Address *" value="Ashland University, Ashland, Ohio, United States" />
+              <Field label="Project Status *" value="Choose an available option" type="select" />
+            </div>
+            <span className={styles.guidePreviewNote}>Project Address comes from the selected map result. Choose a status available to your account.</span>
+            <button type="button" disabled>Create Project</button>
+          </div>
         </PreviewFrame>
       );
     case "project-filter":

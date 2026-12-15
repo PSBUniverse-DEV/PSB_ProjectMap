@@ -170,14 +170,14 @@ function markdownToHtml(md) {
 // Sidebar
 // ---------------------------------------------------------------------------
 
-function Sidebar({ manifest, activeSection, onSelect, collapsed, onToggle }) {
+function Sidebar({ manifest, activeSection, onSelect, collapsed, onToggle, title = "Documentation" }) {
   return (
     <aside className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""}`}>
       <div className={styles.sidebarHeader}>
         <button className={styles.collapseBtn} onClick={onToggle} title={collapsed ? "Expand" : "Collapse"}>
           <AppIcon icon={collapsed ? "chevron-right" : "chevron-left"} />
         </button>
-        {!collapsed && <span className={styles.sidebarTitle}>Documentation</span>}
+        {!collapsed && <span className={styles.sidebarTitle}>{title}</span>}
       </div>
       {!collapsed && (
         <nav className={styles.sidebarNav}>
@@ -288,7 +288,7 @@ function SectionNav({ manifest, activeSectionId, onSelect }) {
 // Main view
 // ---------------------------------------------------------------------------
 
-export default function DocumentationView({ manifest, initialSection }) {
+export default function DocumentationView({ manifest, initialSection, title = "Documentation" }) {
   const [section, setSection] = useState(initialSection);
   const [loading, setLoading] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -312,6 +312,7 @@ export default function DocumentationView({ manifest, initialSection }) {
   return (
     <div className={styles.shell}>
       <Sidebar
+        title={title}
         manifest={manifest}
         activeSection={section?.id}
         onSelect={handleSelect}

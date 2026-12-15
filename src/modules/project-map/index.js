@@ -69,6 +69,7 @@ const projectMapModule = {
     { path: "/project-map/run-master", page: "RunMasterPage" },
     { path: "/project-map/calendar", page: "RunCalendarPage" },
     { path: "/project-map/analytics", page: "ProjectMapAnalyticsPage" },
+    { path: "/project-map/user-guide", page: "ProjectMapUserGuidePage" },
   ],
 };
 

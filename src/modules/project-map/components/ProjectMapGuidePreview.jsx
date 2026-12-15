@@ -21,7 +21,7 @@ export const GUIDE_PREVIEW_IDS = new Set([
 function PreviewFrame({ label, children }) {
   return (
     <div className={styles.guidePreview} role="region" aria-label={`${label} control example`}>
-      <div className={styles.guidePreviewLabel}>Example — no action</div>
+      <div className={styles.guidePreviewLabel}>Example controls — not interactive</div>
       <div className={styles.guidePreviewCanvas}>{children}</div>
     </div>
   );
@@ -53,11 +53,17 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <input readOnly value="" placeholder="Search by address, city, ZIP, place name, coordinates, or Google Maps link" />
             <button type="button" disabled>Search</button>
           </div>
+          <button type="button" disabled>Create Project</button>
         </PreviewFrame>
       );
     case "project-filter":
       return (
         <PreviewFrame label="Project search and filters">
+          <div className={styles.guidePreviewTabs}>
+            <button type="button" disabled>All</button>
+            <button type="button" disabled>Open</button>
+            <button type="button" disabled>Scheduled</button>
+          </div>
           <div className={styles.guidePreviewToolbar}>
             <input readOnly value="" placeholder="Search..." />
             <button type="button" disabled>Filters</button>
@@ -78,6 +84,17 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <div>Project Address: 123 Example Road</div>
             <button type="button" disabled>Edit project</button>
           </div>
+          <div className={styles.guidePreviewGrid}>
+            <Field label="Client Name" value="Sample Customer" />
+            <Field label="Project Address" value="123 Example Road" />
+            <Field label="Project Status" value="Waiting for Permit" type="select" />
+            <Field label="Arrival From" value="2026-06-12" type="date" />
+            <Field label="Arrival By" value="2026-06-12" type="date" />
+          </div>
+          <div className={styles.guidePreviewActions}>
+            <button type="button" disabled>Save Changes</button>
+            <button type="button" disabled>Cancel</button>
+          </div>
         </PreviewFrame>
       );
     case "project-comments":
@@ -90,6 +107,7 @@ export default function ProjectMapGuidePreview({ previewId }) {
           </div>
           <textarea readOnly value="" placeholder="Write a comment..." />
           <button type="button" disabled>Post</button>
+          <button type="button" disabled>Attach file</button>
         </PreviewFrame>
       );
     case "run-create":
@@ -114,6 +132,14 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <strong>Map marker menu</strong>
             <button type="button" disabled>Add to Run</button>
           </div>
+          <div className={styles.guidePreviewCard}>
+            <strong>Change Sample Farm&apos;s arrival date?</strong>
+            <span>Example: run date is June 12, 12:00 AM</span>
+            <div className={styles.guidePreviewActions}>
+              <button type="button" disabled>Yes</button>
+              <button type="button" disabled>No</button>
+            </div>
+          </div>
           <div className={styles.guidePreviewStops}>
             <div>1. North Texas Loop</div>
             <div>2. Sample Farm</div>
@@ -128,6 +154,10 @@ export default function ProjectMapGuidePreview({ previewId }) {
           <div className={styles.guidePreviewTabs}>
             <button type="button" disabled>Run Data</button>
             <button type="button" disabled>Project Data (2)</button>
+          </div>
+          <div className={styles.guidePreviewActions}>
+            <span>Sample Farm</span>
+            <button type="button" disabled>📎 Paperclip</button>
           </div>
         </PreviewFrame>
       );
@@ -147,6 +177,7 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <button type="button" disabled>Edit</button>
             <button type="button" disabled>Print Paid Sheet</button>
           </div>
+          <div>Conditional: Print Paid Sheet appears only after the installer and every stop payment method are set.</div>
           <div className={styles.guidePreviewGrid}>
             <Field label="Installer" value="" />
             <Field label="Payment Method" value="Select payment method..." type="select" />
@@ -156,6 +187,7 @@ export default function ProjectMapGuidePreview({ previewId }) {
     case "run-calendar":
       return (
         <PreviewFrame label="Run Calendar">
+          <input readOnly value="" placeholder="Search run, customer, or team..." />
           <div className={styles.guidePreviewTabs}>
             <button type="button" disabled>All</button>
             <button type="button" disabled>On Track</button>
@@ -168,6 +200,9 @@ export default function ProjectMapGuidePreview({ previewId }) {
             <button type="button" disabled>Today</button>
             <button type="button" disabled>Next ›</button>
             <input type="month" value="2026-06" readOnly />
+            <select disabled>
+              <option>Completed / Cancelled: last 3 months</option>
+            </select>
           </div>
         </PreviewFrame>
       );
@@ -175,12 +210,18 @@ export default function ProjectMapGuidePreview({ previewId }) {
       return (
         <PreviewFrame label="Analytics filters">
           <div className={styles.guidePreviewToolbar}>
-            <label>Period <select disabled><option>Last 30 days</option></select></label>
+            <label>Period <select disabled><option>Custom</option></select></label>
             <label>State <select disabled><option>All states</option></select></label>
             <label>Building category <select disabled><option>All categories</option></select></label>
+            <Field label="From" value="2026-05-16" type="date" />
+            <Field label="To" value="2026-06-15" type="date" />
             <button type="button" disabled>Apply</button>
             <button type="button" disabled>Reset</button>
             <button type="button" disabled>↻ Refresh</button>
+          </div>
+          <div className={styles.guidePreviewActions}>
+            <button type="button" disabled>Table</button>
+            <button type="button" disabled>View records behind this number</button>
           </div>
         </PreviewFrame>
       );

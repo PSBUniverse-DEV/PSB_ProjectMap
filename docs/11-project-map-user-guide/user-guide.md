@@ -93,42 +93,62 @@ You can pin a report to keep it in your preferred group and use its arrow contro
 
 ## What the colors mean
 
-Colors help you scan the screen, but they are not one universal code for “good,” “bad,” or “finished.” Look at the label beside the color too.
+The colored squares below are **dummy examples** to show how color and labels can appear together. They are not screenshots, and they may not match the colors your administrator chose.
 
-### Project map pins
+**What to know:** A color by itself does not always mean “good,” “bad,” or “finished.” Read the words beside it. In particular, map pins can show a state color while the project’s status has a different color.
 
-A project pin uses its state’s color when one is set in Setup. If there is no state color to use, it falls back to the project status color.
+### A project pin and its status
 
-**Example:** If Setup gives Texas a green color and a project’s status is purple, its map pin can be green because the pin is showing the state color. Open the project details and read its status label to see the workflow status.
+| Where you look | Dummy example | What it means |
+| --- | --- | --- |
+| Map pin | 🟩 📍 Sample Farm — Texas | In this example, Texas is set to green, so the map pin is green. |
+| Project status label | 🟪 Waiting for Permit | The project’s status is “Waiting for Permit.” Purple is just the color chosen for that status in this example. |
+
+**Example:** Sample Farm can have a green map pin and a purple **Waiting for Permit** label at the same time. The pin shows the state color; the label tells you the project’s status. In your Project Map, the actual colors may be different.
 
 ### Project and run status colors
 
-Project and run status colors are chosen in Setup. The color follows the status name in places such as status tabs, labels, and some reports. The color does not have a fixed meaning across every Project Map setup.
+| Dummy status label | Example color | What to read |
+| --- | --- | --- |
+| 🟪 Waiting for Permit | Purple | The project is waiting for a permit in this example. |
+| 🟦 Scheduled | Blue | The run has the “Scheduled” status in this example. |
 
-**Example:** If your administrator sets **Waiting for Permit** to purple, purple means **Waiting for Permit** in your setup. Another team could choose a different color for the same status.
+Your administrator chooses these status colors in Setup. They can choose different colors, so the status words—not the example colors—tell you what stage the project or run is in. The same status could look different in another setup.
 
-### Run Calendar schedule labels
+### Run Calendar labels
 
-The calendar’s **On Track**, **Behind**, and **Rescheduled** labels are based on run dates:
+These labels describe the run’s dates, not the administrator-chosen color for its run status.
 
-- **On Track** means an unfinished run is dated today or later.
-- **Behind** means an unfinished run is dated before today.
-- **Rescheduled** means the run date changed from its original date. A run can be both **Rescheduled** and **On Track**, or both **Rescheduled** and **Behind**.
-- **Completed / Cancelled** groups run statuses marked **Finished** in Setup. Each run’s own status label can still have its separately chosen status color.
+| Calendar label | Dummy run date | What it means |
+| --- | --- | --- |
+| 🟢 **On Track** | Today is June 10; run date is June 12 | The unfinished run is dated today or later. |
+| 🔴 **Behind** | Today is June 10; run date is June 9 | The unfinished run is dated before today. |
+| 🟠 **Rescheduled** and 🟢 **On Track** | Originally June 8; now June 12; today is June 10 | The date changed, and the new date is today or later. Both labels can apply. |
 
-**Example:** If today is June 10, an unfinished run dated June 12 is **On Track**. One dated June 9 is **Behind**. If a run was first set for June 8 and later moved to June 12, it is **Rescheduled** and **On Track**.
+**What to know:** A run can be **Rescheduled** and **Behind** too—for example, if it was moved to a date that has already passed. **Completed / Cancelled** groups runs whose statuses are marked **Finished** in Setup. Each run’s own status label can still have its separately chosen color.
 
-### Repair amounts and the update bell
+### Amounts and the update bell
 
-A red **Repairs** amount means the amount belongs to repair work; it does not mean the amount is negative. A green **Project Subtotal** is the regular project amount; it does not mean the project is finished.
+| What you see | Dummy example | What it means |
+| --- | --- | --- |
+| Red **Repairs** amount | 🔴 Repairs: $350 | This amount belongs to repair work. It does not mean the amount is negative. |
+| Green **Project Subtotal** amount | 🟢 Project Subtotal: $12,500 | This is a regular project amount. Green does not mean the project is finished. |
+| Red number on the bell | 🔴 3 | Three open projects or runs have not been updated for the configured number of days. It is a count, not a warning level. |
 
-The red number on the bell shows how many open projects or runs have not been updated for the configured number of days. The default is 14 days, but Setup can use a different number.
-
-**Example:** If the bell shows **3**, it means three items are waiting for an update. It is a count, not a warning level or project status.
+The bell uses 14 days by default, but an administrator can change that in Setup.
 
 ### Colors in the project popup
 
-The map popup uses different highlight colors to separate **Permit Status**, **Welcome Call Status**, and **Confirmation Status**. The words inside those labels tell you the actual status. A dash means no value is set.
+The popup uses highlight colors to help separate **Permit Status**, **Welcome Call Status**, and **Confirmation Status**. The words give the actual values.
+
+| Dummy popup details | What to read |
+| --- | --- |
+| **Permit Status:** 🟣 Submitted | “Submitted” is the permit status in this example. |
+| **Welcome Call Status:** 🔵 Complete | “Complete” is the welcome call status in this example. |
+| **Confirmation Status:** 🟠 Waiting | “Waiting” is the confirmation status in this example. |
+| **Permit Status:** gray dash | No permit status has been set. |
+
+These sample values and colors are for explanation only. Your actual labels and configured status colors may differ.
 
 ## Setup for administrators
 

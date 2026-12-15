@@ -288,7 +288,12 @@ function SectionNav({ manifest, activeSectionId, onSelect }) {
 // Main view
 // ---------------------------------------------------------------------------
 
-export default function DocumentationView({ manifest, initialSection, title = "Documentation" }) {
+export default function DocumentationView({
+  manifest,
+  initialSection,
+  title = "Documentation",
+  appearance = "standard",
+}) {
   const [section, setSection] = useState(initialSection);
   const [loading, setLoading] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -310,7 +315,7 @@ export default function DocumentationView({ manifest, initialSection, title = "D
   const html = useMemo(() => markdownToHtml(section?.content), [section?.content]);
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${appearance === "guide" ? styles.guideShell : ""}`}>
       <Sidebar
         title={title}
         manifest={manifest}
@@ -332,12 +337,19 @@ export default function DocumentationView({ manifest, initialSection, title = "D
               <span className={styles.breadcrumbSep}>/</span>
               <span>{section.title}</span>
             </div>
+            {appearance === "guide" && (
+              <div className={styles.guideTopicNav}>
+                <ContentToc headings={headings} contentRef={contentRef} />
+              </div>
+            )}
             <div className={styles.contentRow}>
               <article
                 className={styles.article}
                 dangerouslySetInnerHTML={{ __html: html }}
               />
-              <ContentToc headings={headings} contentRef={contentRef} />
+              {appearance !== "guide" && (
+                <ContentToc headings={headings} contentRef={contentRef} />
+              )}
             </div>
             <SectionNav manifest={manifest} activeSectionId={section.id} onSelect={handleSelect} />
           </>

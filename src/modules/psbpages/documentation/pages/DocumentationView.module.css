@@ -504,3 +504,174 @@ h4.subheading { font-size: 15px; }
   .contentRow { flex-direction: column; }
   .toc { display: none !important; }
 }
+
+/* Project Map user guide presentation */
+.guideShell {
+  background: linear-gradient(145deg, #f3f8fc 0%, #eaf2f8 100%);
+}
+
+.guideShell > .sidebar {
+  display: none;
+}
+
+.guideShell > .main {
+  padding: clamp(20px, 4vw, 48px) clamp(16px, 5vw, 64px) 48px;
+}
+
+.guideShell .breadcrumb,
+.guideShell .guideTopicNav,
+.guideShell .contentRow,
+.guideShell .sectionNav {
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.guideShell .breadcrumb {
+  margin-bottom: 18px;
+}
+
+.guideShell .guideTopicNav {
+  margin-bottom: 20px;
+}
+
+.guideShell .guideTopicNav .toc {
+  position: static;
+  display: block !important;
+  width: auto;
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #dce8f1;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(16, 39, 54, 0.06);
+}
+
+.guideShell .tocTitle {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e2ebf2;
+}
+
+.guideShell .tocList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guideShell .tocList li {
+  margin: 0;
+}
+
+.guideShell .tocIndent {
+  padding-left: 0;
+}
+
+.guideShell .tocLink {
+  padding: 7px 12px;
+  border: 1px solid #dce8f1;
+  border-radius: 999px;
+  background: #f5f9fc;
+}
+
+.guideShell .tocLink:hover {
+  background: #e8f2f9;
+  border-color: #b7d0e2;
+}
+
+.guideShell .tocLink:focus-visible {
+  outline: 3px solid rgba(30, 111, 168, 0.45);
+  outline-offset: 2px;
+}
+
+.guideShell .contentRow {
+  display: block;
+}
+
+.guideShell .article {
+  max-width: none;
+  padding: clamp(24px, 5vw, 52px);
+  background: #fff;
+  border: 1px solid #dce8f1;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(16, 39, 54, 0.07);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.guideShell .article > h1.heading {
+  margin: 0 0 16px;
+  color: #102736;
+  font-size: clamp(34px, 5vw, 48px);
+  letter-spacing: -0.025em;
+}
+
+.guideShell .article > h1.heading + p.paragraph {
+  max-width: 72ch;
+  color: #4a6578;
+  font-size: 18px;
+}
+
+.guideShell .article h2.heading {
+  margin-top: 44px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d8e6f0;
+  font-size: 24px;
+}
+
+.guideShell .article h3.subheading {
+  margin-top: 30px;
+  font-size: 18px;
+}
+
+.guideShell .article .callout,
+.guideShell .article .calloutWarning {
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.guideShell .tableWrap {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(16, 39, 54, 0.04);
+}
+
+.guideShell .table th {
+  background: #edf5fa;
+}
+
+.guideShell .table tbody tr:nth-child(even) {
+  background: #f8fbfd;
+}
+
+.guideShell .list li {
+  margin-bottom: 8px;
+}
+
+.guideShell .sectionNav {
+  margin-top: 28px;
+}
+
+@media (max-width: 768px) {
+  .guideShell > .main {
+    padding: 18px 14px 28px;
+  }
+
+  .guideShell .guideTopicNav .toc {
+    padding: 12px;
+  }
+
+  .guideShell .article {
+    padding: 24px 18px;
+    border-radius: 14px;
+  }
+
+  .guideShell .article > h1.heading {
+    font-size: 34px;
+  }
+
+  .guideShell .tocList {
+    gap: 6px;
+  }
+}

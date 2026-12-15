@@ -38,6 +38,7 @@ export default async function ProjectMapUserGuidePage() {
 
   return (
     <DocumentationView
+      appearance="guide"
       manifest={GUIDE_MANIFEST}
       initialSection={{
         id: "user-guide",

@@ -339,7 +339,10 @@ export default function DocumentationView({
             </div>
             {appearance === "guide" && (
               <div className={styles.guideTopicNav}>
-                <ContentToc headings={headings} contentRef={contentRef} />
+                <ContentToc
+                  headings={headings.filter((heading) => heading.level === 2)}
+                  contentRef={contentRef}
+                />
               </div>
             )}
             <div className={styles.contentRow}>

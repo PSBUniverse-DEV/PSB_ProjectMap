@@ -626,6 +626,45 @@ h4.subheading { font-size: 15px; }
   font-size: 18px;
 }
 
+.guideShell .article p.paragraph > strong:first-child {
+  color: #175b85;
+}
+
+.guideShell .article ol.list {
+  counter-reset: guide-step;
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.guideShell .article ol.list li {
+  position: relative;
+  counter-increment: guide-step;
+  margin: 0;
+  padding: 14px 16px 14px 56px;
+  background: #f7fafc;
+  border: 1px solid #e2ebf2;
+  border-radius: 12px;
+}
+
+.guideShell .article ol.list li::before {
+  content: counter(guide-step);
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #1e6fa8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .guideShell .article .callout,
 .guideShell .article .calloutWarning {
   padding: 16px 20px;

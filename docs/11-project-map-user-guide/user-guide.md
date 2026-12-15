@@ -16,80 +16,178 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 ## Projects and the map
 
-### Find a location
+### How to: Find a location and create a project
+
+**Use this when:** You need to add a project for a new job site.
 
 1. Open **Projects**.
-2. Enter an address, city, ZIP code, place name, coordinates, or a Google Maps link in the map search.
-3. Press Enter or choose **Search**, then choose the matching result.
-4. Choose **Create Project** to start a project at that location.
+2. In the map search, enter an address, city, ZIP code, place name, coordinates, or a Google Maps link.
+3. Press Enter or choose **Search**, then choose the matching result to place a pin.
+4. Choose **Create Project**.
+5. Fill in the required fields marked with an asterisk, including **Client Name**, **Project Address**, and **Project Status**.
+6. Add any other details you have, then choose **Create Project** to save.
 
-**Example:** To add a job in Dallas, search for its street address, choose the correct search result, and then choose **Create Project**. Check the address before saving so the pin is in the right place.
+**You should see:** The new project in the project list and a pin at its location.
 
-### Find and filter projects
+**If it doesn’t work:** Try a complete address, ZIP code, landmark, city and state, coordinates, or a Google Maps link. Check that you chose the correct search result before creating the project.
 
-Use **Search...** above the project list to narrow the list. Choose a project status tab to see that status. For more specific results, open **Filters**, choose the options you need, and choose **Apply Filters**. Choose **Clear All** to remove the filters.
+### How to: Search and filter projects
 
-The filters include workflow status, state, dealer, order-received dates, scheduled dates, and arrival dates. **Show Labels** turns map labels on or off.
+**Use this when:** You want to find a project or narrow the map to a smaller group.
 
-**Example:** To focus on projects in one state, open **Filters**, choose that state, and choose **Apply Filters**. If a project you expect is missing, clear the filters and check again.
+1. Type a search term in **Search...** above the project list.
+2. Choose a project status tab to see projects with that status.
+3. For more specific results, open **Filters** and choose the status, state, dealer, or date options you need.
+4. Choose **Apply Filters**.
+5. To remove the filters, choose **Clear All**. Use **Show Labels** to turn map labels on or off.
 
-### Create or edit a project
+**You should see:** The project list and map narrowed to matching projects.
 
-After choosing a location from the map search, fill in the required fields marked with an asterisk. These include **Client Name**, **Project Address**, and **Project Status**. Add any other details you have, then choose **Create Project**.
+**If it doesn’t work:** Choose **Clear All** and check whether the project appears without filters.
 
-To change a project, select it from the list or map and choose **Edit project** if that button is available. Make the changes and choose **Save Changes**. Choose **Cancel** to leave without saving.
+### How to: Edit a project
 
-**Example:** If a customer’s arrival window changes, open that project, choose **Edit project**, update **Arrival From** or **Arrival By**, and choose **Save Changes**.
+**Use this when:** A project detail needs to be updated.
 
-**What to know:** Available actions depend on your access. A user with view-only access can open the project details but may not see **Edit project**.
+1. Select the project from the list or map.
+2. Choose **Edit project**, if it is available.
+3. Change the details you need. For example, update **Arrival From** or **Arrival By** if the customer’s arrival window changes.
+4. Choose **Save Changes**. Choose **Cancel** to leave without saving.
 
-### Project details, comments, and files
+**You should see:** The project details updated with the information you saved.
 
-Select a project in the list or on the map to open its details. The details include building information, location, schedule, and any run assigned to the project. If the run name is a link, choose it to open the run.
+**If it doesn’t work:** Your role or the project’s status may prevent editing. A user with view-only access can open project details but may not see **Edit project**.
 
-Use **Comments** for updates other teammates should read. Use **Files** to view or attach documents and photos when your role allows it. **Project Status History** shows recorded status changes. Projects in a repair status may also show a repair form.
+### How to: Read project details, add a comment, or attach a file
 
-**Example:** To share a site photo with the team, open the project, choose **Files**, and attach the photo. To see whether the project’s status changed, look at **Project Status History**.
+**Use this when:** You need to review a project or share an update with teammates.
+
+1. Select the project from the list or map.
+2. Review its building information, location, schedule, and any linked run.
+3. To add a comment, open **Comments**, enter your update in **Write a comment...**, and choose **Post**.
+4. To view or attach a document or photo, open **Files** and use its file controls.
+5. To review recorded status changes, find **Project Status History** in the project details.
+
+**You should see:** Your comment or file listed with the project, when your role allows that action.
+
+**If it doesn’t work:** If a comment or file action is missing or unavailable, ask your administrator whether your role allows it.
 
 ## Runs and route planning
 
-Choose **Runs** to see run work. Use the status tabs, **Search runs...**, or **Filters** to narrow the list. The filters include run dates, origin addresses, and states.
+### How to: Create a run
 
-Choose **+ New Run** to make a run. Fill in the required **Run Name**, **Origin**, **Status**, and **Run Date**. You can also add an **Installer** and **Remarks**, then choose **Create Run**.
+**Use this when:** You are planning a route for one or more projects.
 
-To add a project as a stop, right-click its map marker and choose **Add to Run**. Choose the run it belongs to. Open the run to review its stops. If you change the order of the stops, choose **Recalculate Run** so the route information is updated.
+1. Open **Runs**.
+2. Choose **+ New Run**.
+3. Fill in the required **Run Name**, **Origin**, **Status**, and **Run Date**.
+4. Add an **Installer** or **Remarks** if you have them.
+5. Choose **Create Run**.
 
-**Example:** Imagine you are planning a “North Texas Loop.” Create the run with its origin and date, then add the projects that should be visited. Check the stop order before recalculating the route.
+**You should see:** The new run in the Runs list. For example, you could name it “North Texas Loop.”
 
-**What to know:** A run’s status and your role affect which changes you can make. You may be able to open a run even when you cannot edit it.
+**If it doesn’t work:** Check that every required field is filled in. The required fields have an asterisk.
+
+### How to: Add projects to a run and update its route
+
+**Use this when:** You want to add map projects as stops or change a route’s stop order.
+
+1. Open **Runs** and select the run you want to update.
+2. On the map, right-click the marker for the project you want to add.
+3. Choose **Add to Run**.
+4. If asked about the project’s arrival date, choose **Yes** to change it to the run date, or **No** to keep its current date while adding it. If no date question appears, the project is added directly.
+5. Open the run details. Drag a stop to change the stop order.
+6. Choose **Recalculate** to redraw the route and update its distance and drive time.
+
+**You should see:** The project listed as a stop. After recalculating, the route details reflect the current stop order.
+
+**If it doesn’t work:** Confirm you selected the intended run before choosing **Add to Run**. If editing controls are unavailable, your role or the run’s status may prevent changes.
 
 ## Run Master List
 
-Open **Run Master List** to review runs and their stops. Choose a run to see its details. To see files attached to a project on the run, open **Project Data** and choose the paperclip for that stop.
+### How to: Find a run and review its stops
 
-Choose **Print Manifest** to print the route sheet for a run.
+**Use this when:** You need to check a route or the projects assigned to it.
 
-**Example:** Before printing a manifest, open the run and check that its stops are the ones the installer should visit.
+1. Open **Run Master List**.
+2. Search by run name, run code, origin, or installer.
+3. Open the run you want to review.
+4. Choose **Run Data** to review the route details or **Project Data** to review its stops.
+5. In **Project Data**, choose the paperclip for a stop to view the files attached to that project.
 
-To print a paid sheet, the run needs an **Installer**, and every stop needs a **Payment Method**. If printing is unavailable, check those details first.
+**You should see:** The selected run’s information and its list of stops.
+
+**If it doesn’t work:** The list opens on open runs. To include finished runs, include a finished status in the status filter or clear that filter.
+
+### How to: Print a manifest
+
+**Use this when:** You need a route sheet showing the run’s stops.
+
+1. Find the run in **Run Master List**.
+2. Check that the run and stops are correct.
+3. Choose **Print Manifest**.
+
+**You should see:** A printable route sheet for that run.
+
+**If it doesn’t work:** Check that you selected the intended run and that it has the stops you expect.
+
+### How to: Prepare and print a paid sheet
+
+**Use this when:** You need to record installer payment details for a run.
+
+1. Find the run in **Run Master List** and choose **Edit** to open its Paid Sheet.
+2. Enter the **Installer** and any payment or signature details you have.
+3. In the stop-by-stop table, set a **Payment Method** for every stop. Add reference numbers or notes if needed.
+4. Save the changes.
+5. Choose **Print Paid Sheet** for the run.
+
+**You should see:** A printable paid sheet with the run and stop payment details.
+
+**If it doesn’t work:** **Print Paid Sheet** appears only when the run has an **Installer** and every stop has a **Payment Method**. Ask your administrator if you cannot edit the Paid Sheet.
 
 ## Run Calendar
 
-Open **Run Calendar** to see runs on the dates they are scheduled. Use the tabs **All**, **On Track**, **Behind**, **Rescheduled**, and **Completed / Cancelled** to narrow what is shown. Search the run list by run, customer, or team.
+### How to: Find and review a run by date
 
-Use the month controls to move to another month, choose **Today**, or pick a month. Choose a day number to see that day’s summary. Choose a run in the summary to open its details.
+**Use this when:** You want to see what is scheduled for a day or month.
 
-**Example:** If you want to check next month’s work, move to that month, choose **All**, and select a run to see its stops and details.
+1. Open **Run Calendar**.
+2. Choose **All**, **On Track**, **Behind**, **Rescheduled**, or **Completed / Cancelled** to narrow the runs shown.
+3. Search the run list by run, customer, or team if you know what you are looking for.
+4. Use **Prev**, **Today**, or **Next**, or choose a month in the month picker.
+5. Choose a day number to see its summary, then choose a run to open its details.
 
-Completed and cancelled runs load for the last three months by default. Choose **this year** in the finished-runs range to look further back in the current year. Runs without a date cannot be placed on the calendar.
+**You should see:** The runs scheduled for the selected date or month and the details for the run you opened.
+
+**If it doesn’t work:** Runs without a date cannot appear on the calendar. Completed and cancelled runs load for the last three months by default; choose **this year** in the finished-runs range to look further back in the current year.
 
 ## Analytics
 
-Open **Analytics** to look at project and run reports. Choose a **Period**, **State**, or **Building category** to narrow the reports. For a custom period, enter **From** and **To**, then choose **Apply**. Choose **Reset** to return to the default filters, or **Refresh** to request the latest numbers.
+### How to: Filter reports and look at the records behind a number
 
-**Example:** To review recent work in one state, choose **Last 30 days** and that state. Then look at the reports. Where a chart or table supports it, choose a bar or row to see the records behind the number.
+**Use this when:** You want to review a certain time period, state, or building category.
 
-You can pin a report to keep it in your preferred group and use its arrow controls to move it earlier or later. The **State** and **Building category** filters apply to projects. Cancelled runs are left out of run totals.
+1. Open **Analytics**.
+2. Choose a **Period**, **State**, or **Building category**.
+3. For a custom period, enter **From** and **To**, then choose **Apply**.
+4. Choose **Reset** to return to the default filters, or **Refresh** to request the latest numbers.
+5. Choose **Table** on a report to read its values in a table. Where available, choose a chart bar or table row to see the records behind that number.
+
+**You should see:** The reports update to match the selected filters. For example, choose **Last 30 days** and a state to review recent work in that state.
+
+**If it doesn’t work:** Custom dates are not used until you choose **Apply**. **State** and **Building category** filter projects; cancelled runs are not included in run totals.
+
+### How to: Keep reports easy to find
+
+**Use this when:** You want your most-used reports to appear first.
+
+1. On a report, choose **Pin**.
+2. Use the arrow controls on a pinned report to move it earlier or later.
+3. Choose **Unpin** if you no longer want it in the pinned group.
+
+**You should see:** Pinned reports grouped ahead of the other reports in your chosen order.
+
+**If it doesn’t work:** Report pinning may not be available for your account. Ask your administrator if the controls are missing.
 
 ## What the colors mean
 
@@ -152,8 +250,16 @@ These sample values and colors are for explanation only. Your actual labels and 
 
 ## Setup for administrators
 
-The **Project Map Setup** page is only available to accounts with Setup access. Its sections manage project and run statuses, origin addresses, states, building categories, permit statuses, welcome call statuses, confirmation statuses, payment methods, status cascade rules, role tabs, and general settings.
+### How to: Change a project status or state color
 
-**Example:** An administrator can set the color for a project status or state in Setup. That changes how the color is used in Project Map; it does not mean the color has the same meaning everywhere else.
+**Use this when:** You have Setup access and need to change a color used in Project Map.
 
-If you do not have Setup access, ask your administrator for help. Do not change status names, colors, or role access unless that is part of your job.
+1. Open **Project Map Setup**.
+2. Under **Tables**, choose **Project Statuses** to change a project status color, or **States** to change a state color.
+3. Find the row you want and choose **Edit**.
+4. Change **Display Color**.
+5. Choose **Save Changes**.
+
+**You should see:** The selected status or state shown with the saved color in Project Map.
+
+**If it doesn’t work:** Your account may not have permission to change Setup. Ask your administrator for help. Remember, a map pin can use its state color instead of the project status color.

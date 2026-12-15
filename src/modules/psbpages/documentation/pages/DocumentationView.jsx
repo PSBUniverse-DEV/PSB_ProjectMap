@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { loadSection } from "../data/documentation.actions";
 import AppIcon from "@/shared/components/ui/AppIcon";
+import ProjectMapGuidePreview, { GUIDE_PREVIEW_IDS } from "@/modules/project-map/components/ProjectMapGuidePreview";
 import styles from "./DocumentationView.module.css";
 
 // ---------------------------------------------------------------------------
@@ -164,6 +165,50 @@ function markdownToHtml(md) {
   flushList();
   flushTable();
   return out.join("\n");
+}
+
+function GuideArticle({ content, html }) {
+  const blocks = [];
+  const previewPattern = /^:::guide-control ([a-z0-9-]+)\r?\n:::\s*$/gm;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = previewPattern.exec(content || "")) !== null) {
+    const markdownBefore = content.slice(lastIndex, match.index);
+    if (markdownBefore.trim()) {
+      blocks.push(
+        <div
+          key={`markdown-${lastIndex}`}
+          dangerouslySetInnerHTML={{ __html: markdownToHtml(markdownBefore) }}
+        />
+      );
+    }
+    if (GUIDE_PREVIEW_IDS.has(match[1])) {
+      blocks.push(
+        <ProjectMapGuidePreview
+          key={`preview-${match.index}-${match[1]}`}
+          previewId={match[1]}
+        />
+      );
+    }
+    lastIndex = previewPattern.lastIndex;
+  }
+
+  if (lastIndex === 0) {
+    return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+
+  const markdownAfter = content.slice(lastIndex);
+  if (markdownAfter.trim()) {
+    blocks.push(
+      <div
+        key={`markdown-${lastIndex}`}
+        dangerouslySetInnerHTML={{ __html: markdownToHtml(markdownAfter) }}
+      />
+    );
+  }
+
+  return <>{blocks}</>;
 }
 
 // ---------------------------------------------------------------------------
@@ -348,8 +393,11 @@ export default function DocumentationView({
             <div className={styles.contentRow}>
               <article
                 className={styles.article}
-                dangerouslySetInnerHTML={{ __html: html }}
-              />
+              >
+                {appearance === "guide"
+                  ? <GuideArticle content={section?.content} html={html} />
+                  : <div dangerouslySetInnerHTML={{ __html: html }} />}
+              </article>
               {appearance !== "guide" && (
                 <ContentToc headings={headings} contentRef={contentRef} />
               )}

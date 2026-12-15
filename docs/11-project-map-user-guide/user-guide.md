@@ -20,6 +20,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You need to add a project for a new job site.
 
+**Find it:** On **Projects**, the map search is above the map and project list.
+
+:::guide-control project-search
+:::
+
 1. Open **Projects**.
 2. In the map search, enter an address, city, ZIP code, place name, coordinates, or a Google Maps link.
 3. Press Enter or choose **Search**, then choose the matching result to place a pin.
@@ -35,6 +40,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You want to find a project or narrow the map to a smaller group.
 
+**Find it:** Above the project list, use **Search...** and **Filters**.
+
+:::guide-control project-filter
+:::
+
 1. Type a search term in **Search...** above the project list.
 2. Choose a project status tab to see projects with that status.
 3. For more specific results, open **Filters** and choose the status, state, dealer, or date options you need.
@@ -49,6 +59,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** A project detail needs to be updated.
 
+**Find it:** Select a project, open its details drawer, and look for **Edit project**.
+
+:::guide-control project-edit
+:::
+
 1. Select the project from the list or map.
 2. Choose **Edit project**, if it is available.
 3. Change the details you need. For example, update **Arrival From** or **Arrival By** if the customer’s arrival window changes.
@@ -61,6 +76,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 ### How to: Read project details, add a comment, or attach a file
 
 **Use this when:** You need to review a project or share an update with teammates.
+
+**Find it:** Open a project’s details drawer, then choose **Comments**, **Files**, or **Project Status History**.
+
+:::guide-control project-comments
+:::
 
 1. Select the project from the list or map.
 2. Review its building information, location, schedule, and any linked run.
@@ -78,6 +98,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You are planning a route for one or more projects.
 
+**Find it:** Open **Runs**. The **+ New Run** button is above the Runs list.
+
+:::guide-control run-create
+:::
+
 1. Open **Runs**.
 2. Choose **+ New Run**.
 3. Fill in the required **Run Name**, **Origin**, **Status**, and **Run Date**.
@@ -91,6 +116,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 ### How to: Add projects to a run and update its route
 
 **Use this when:** You want to add map projects as stops or change a route’s stop order.
+
+**Find it:** Select the run, right-click a project marker for **Add to Run**, then use **Recalculate** in the run’s Stops area.
+
+:::guide-control run-route
+:::
 
 1. Open **Runs** and select the run you want to update.
 2. On the map, right-click the marker for the project you want to add.
@@ -109,6 +139,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You need to check a route or the projects assigned to it.
 
+**Find it:** Open **Run Master List**, then choose a run and use **Run Data** or **Project Data**.
+
+:::guide-control run-master-review
+:::
+
 1. Open **Run Master List**.
 2. Search by run name, run code, origin, or installer.
 3. Open the run you want to review.
@@ -123,6 +158,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You need a route sheet showing the run’s stops.
 
+**Find it:** The run’s row actions in **Run Master List** include **Print Manifest**.
+
+:::guide-control run-manifest
+:::
+
 1. Find the run in **Run Master List**.
 2. Check that the run and stops are correct.
 3. Choose **Print Manifest**.
@@ -134,6 +174,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 ### How to: Prepare and print a paid sheet
 
 **Use this when:** You need to record installer payment details for a run.
+
+**Find it:** In **Run Master List**, choose **Edit** on a run to open its Paid Sheet.
+
+:::guide-control run-paid-sheet
+:::
 
 1. Find the run in **Run Master List** and choose **Edit** to open its Paid Sheet.
 2. Enter the **Installer** and any payment or signature details you have.
@@ -151,6 +196,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You want to see what is scheduled for a day or month.
 
+**Find it:** Open **Run Calendar** and use the status filters and month controls near the top.
+
+:::guide-control run-calendar
+:::
+
 1. Open **Run Calendar**.
 2. Choose **All**, **On Track**, **Behind**, **Rescheduled**, or **Completed / Cancelled** to narrow the runs shown.
 3. Search the run list by run, customer, or team if you know what you are looking for.
@@ -167,6 +217,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 
 **Use this when:** You want to review a certain time period, state, or building category.
 
+**Find it:** The **Period**, **State**, **Building category**, **Apply**, **Reset**, and **Refresh** controls are along the top of **Analytics**.
+
+:::guide-control analytics-filter
+:::
+
 1. Open **Analytics**.
 2. Choose a **Period**, **State**, or **Building category**.
 3. For a custom period, enter **From** and **To**, then choose **Apply**.
@@ -180,6 +235,11 @@ The main screen has two work areas: **Projects** and **Runs**. The links along t
 ### How to: Keep reports easy to find
 
 **Use this when:** You want your most-used reports to appear first.
+
+**Find it:** Each report card has **Table**, **Pin** or **Unpin**, and arrow controls when pinning is available.
+
+:::guide-control analytics-pin
+:::
 
 1. On a report, choose **Pin**.
 2. Use the arrow controls on a pinned report to move it earlier or later.
@@ -253,6 +313,11 @@ These sample values and colors are for explanation only. Your actual labels and 
 ### How to: Change a project status or state color
 
 **Use this when:** You have Setup access and need to change a color used in Project Map.
+
+**Find it:** Open **Project Map Setup** → **Tables** → **Project Statuses** or **States**, then choose **Edit**.
+
+:::guide-control setup-color
+:::
 
 1. Open **Project Map Setup**.
 2. Under **Tables**, choose **Project Statuses** to change a project status color, or **States** to change a state color.

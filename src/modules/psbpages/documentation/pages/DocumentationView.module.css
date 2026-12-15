@@ -709,6 +709,118 @@ h4.subheading { font-size: 15px; }
   border-radius: 12px;
 }
 
+.guideShell .guidePreview {
+  margin: 14px 0 20px;
+  overflow: hidden;
+  border: 1px solid #cbdde9;
+  border-radius: 12px;
+  background: #edf4f8;
+  box-shadow: 0 6px 16px rgba(16, 39, 54, 0.06);
+}
+
+.guideShell .guidePreviewLabel {
+  padding: 7px 12px;
+  border-bottom: 1px solid #d5e3ec;
+  background: #dfeaf1;
+  color: #36566c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.guideShell .guidePreviewCanvas {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #fff;
+}
+
+.guideShell .guidePreviewCanvas input,
+.guideShell .guidePreviewCanvas select,
+.guideShell .guidePreviewCanvas textarea {
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.guideShell .guidePreviewCanvas textarea {
+  min-height: 70px;
+  resize: none;
+}
+
+.guideShell .guidePreviewCanvas button {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #eaf1f6;
+  color: #334155;
+  cursor: not-allowed;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 10px;
+}
+
+.guideShell .guidePreviewSearchRow,
+.guideShell .guidePreviewToolbar,
+.guideShell .guidePreviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guideShell .guidePreviewSearchRow input,
+.guideShell .guidePreviewToolbar input {
+  flex: 1 1 220px;
+}
+
+.guideShell .guidePreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.guideShell .guidePreviewField {
+  display: grid;
+  gap: 4px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.guideShell .guidePreviewCheck,
+.guideShell .guidePreviewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guideShell .guidePreviewCard,
+.guideShell .guidePreviewContextMenu,
+.guideShell .guidePreviewStops {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #dce8f1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.guideShell .guidePreviewContextMenu {
+  max-width: 220px;
+  box-shadow: 0 8px 18px rgba(16, 39, 54, 0.10);
+}
+
+.guideShell .guidePreviewCanvas input[type="checkbox"] {
+  accent-color: #1e6fa8;
+}
+
 .guideShell .tableWrap {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(16, 39, 54, 0.04);

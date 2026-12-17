@@ -6,6 +6,8 @@ import { createProject, updateProject, loadProjectDealerOptions, setProjectDeale
 import { formatProjectDescription, parseProjectDescription } from "../data/projectMap.data";
 import LocationSearch from "./LocationSearch";
 
+const MANUAL_DEALER_VALUE = "__manual_dealer__";
+
 export default function AddProjectForm({ show, mode, project, statuses = [], buildingCategories = [], permitStatuses = [], welcomeCallStatuses = [], confirmationStatuses = [], onClose, onSaved, initialLocation = null, editableStatusIds = null }) {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
@@ -56,6 +58,7 @@ export default function AddProjectForm({ show, mode, project, statuses = [], bui
   const [dealerOptions, setDealerOptions] = useState([]);
   const [linkedDealerId, setLinkedDealerId] = useState("");
   const [savedLinkedDealerId, setSavedLinkedDealerId] = useState("");
+  const [dealerInputMode, setDealerInputMode] = useState("master");
   const [dealersLoading, setDealersLoading] = useState(false);
   const editingProjectId = project?.id ?? null;
 
@@ -66,15 +69,23 @@ export default function AddProjectForm({ show, mode, project, statuses = [], bui
     loadProjectDealerOptions(editingProjectId)
       .then((result) => {
         if (cancelled) return;
-        setDealerOptions(result?.dealers || []);
-        setLinkedDealerId(result?.linkedDealerId || "");
-        setSavedLinkedDealerId(result?.linkedDealerId || "");
+        const dealers = result?.dealers || [];
+        const linkedId = result?.linkedDealerId || "";
+        const linkedDealer = dealers.find((dealer) => dealer.value === String(linkedId));
+        setDealerOptions(dealers);
+        setLinkedDealerId(linkedId);
+        setSavedLinkedDealerId(linkedId);
+        setDealerInputMode(linkedId || !String(project?.dealer || "").trim() ? "master" : "manual");
+        if (linkedId && linkedDealer?.name) {
+          setForm((current) => ({ ...current, dealer: linkedDealer.name }));
+        }
       })
       .catch(() => {
         if (cancelled) return;
         setDealerOptions([]);
         setLinkedDealerId("");
         setSavedLinkedDealerId("");
+        setDealerInputMode("manual");
         toastError("Unable to load the dealer list. The project can still be saved.", "Project Map");
       })
       .finally(() => {
@@ -339,41 +350,54 @@ export default function AddProjectForm({ show, mode, project, statuses = [], bui
                 placeholder="Enter client name"
               />
             </div>
-            <div>
-              <label style={{ fontSize: "11px", fontWeight: 600, color: "#64748b", display: "block", marginBottom: "3px" }}>Dealer</label>
-              <input
-                type="text"
-                value={form.dealer}
-                onChange={(e) => handleChange("dealer", e.target.value)}
-                style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: "3px", padding: "4px 8px", fontSize: "12px" }}
-                placeholder="Dealer name"
-              />
-            </div>
             <div className="pm-linked-dealer" style={{ gridColumn: "1 / -1" }}>
-              {/* SearchSelect's toggle is sized for regular forms; match this form's compact inputs. */}
               <style>{`
-                .pm-linked-dealer .psb-ui-searchselect-toggle { width: 100%; font-size: 12px; padding: 4px 28px 4px 8px; border: 1px solid #e2e8f0; border-radius: 3px; }
+                .pm-linked-dealer .psb-ui-searchselect-toggle,
+                .pm-linked-dealer input { width: 100%; font-size: 12px; padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 3px; }
                 .pm-linked-dealer .psb-ui-searchselect-toggle::after { display: none; }
               `}</style>
-              <label htmlFor="pm-linked-dealer" style={{ fontSize: "11px", fontWeight: 600, color: "#64748b", display: "block", marginBottom: "3px" }}>
-                Linked Dealer (Dealer Master)
+              <label style={{ fontSize: "11px", fontWeight: 600, color: "#64748b", display: "block", marginBottom: "3px" }}>
+                Dealer
               </label>
-              <SearchSelect
-                id="pm-linked-dealer"
-                options={dealerOptions}
-                value={linkedDealerId || null}
-                onChange={(value, option) => {
-                  setLinkedDealerId(value == null ? "" : String(value));
-                  // Convenience only: fill the Dealer name box when it is still empty.
-                  if (option?.name && !String(form.dealer || "").trim()) handleChange("dealer", option.name);
-                }}
-                placeholder={dealersLoading ? "Loading dealers..." : dealerOptions.length ? "Not linked — pick a dealer" : "No dealers in Dealer Master yet"}
-                searchPlaceholder="Search dealers..."
-                disabled={dealersLoading || busy}
-                menuStyle={{ fontSize: 12 }}
-              />
-              <div style={{ fontSize: "10px", color: "#94a3b8", marginTop: "3px" }}>
-                Optional. Links this project to the dealer&apos;s portal account. The Dealer box above keeps working as before.
+              {dealerInputMode === "manual" ? (
+                <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                  <input
+                    type="text"
+                    value={form.dealer}
+                    onChange={(event) => handleChange("dealer", event.target.value)}
+                    disabled={busy}
+                    placeholder="Enter dealer name"
+                  />
+                  <button type="button" onClick={() => setDealerInputMode("master")} disabled={busy}>
+                    Choose Dealer Master
+                  </button>
+                </div>
+              ) : (
+                <SearchSelect
+                  id="pm-linked-dealer"
+                  options={[
+                    ...dealerOptions,
+                    { value: MANUAL_DEALER_VALUE, label: "Not listed — enter a dealer name" },
+                  ]}
+                  value={linkedDealerId || null}
+                  onChange={(value, option) => {
+                    if (String(value) === MANUAL_DEALER_VALUE) {
+                      setLinkedDealerId("");
+                      setDealerInputMode("manual");
+                      return;
+                    }
+                    const nextDealerId = value == null ? "" : String(value);
+                    setLinkedDealerId(nextDealerId);
+                    handleChange("dealer", nextDealerId ? String(option?.name || "") : "");
+                  }}
+                  placeholder={dealersLoading ? "Loading dealers..." : dealerOptions.length ? "Choose a dealer" : "No Dealer Master accounts found"}
+                  searchPlaceholder="Search dealers..."
+                  disabled={dealersLoading || busy}
+                  menuStyle={{ fontSize: 12 }}
+                />
+              )}
+              <div style={{ fontSize: "10px", color: "#64748b", marginTop: "4px" }}>
+                Choose a Dealer Master account to link its portal and use its name, or choose “Not listed” to enter a dealer name without a portal link.
               </div>
             </div>
             <div style={{ gridColumn: "1 / -1" }}>

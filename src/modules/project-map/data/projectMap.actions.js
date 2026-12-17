@@ -1473,11 +1473,239 @@ export async function createProject(project) {
     created_at: now,
     updated_at: now,
   };
+  if (hasValue(project.asana_task_id)) payload.asana_task_id = String(project.asana_task_id).trim();
 
   const { data, error } = await supabase.from("proj_t_projects").insert(payload).select("*").single();
   if (error) throw new Error(error.message);
   await logProjectStatusChanges(supabase, [{ projectId: data.id, fromStatusId: null, toStatusId: data.status_id }], toIntOrNull(access.user?.userId));
   return data;
+}
+
+/**
+ * Import reviewed Asana project rows in bounded batches.
+ * The browser may send only reviewed values; this action rebuilds the database
+ * payload and rechecks Setup access, target status access, required fields,
+ * lookup IDs, and the persistent Asana Task ID.
+ */
+export async function importAsanaProjects(rows) {
+  await requireSetupAccess();
+  const access = await requireProjectMapAccess();
+  if (!Array.isArray(rows) || !rows.length) throw new Error("At least one project row is required.");
+  if (rows.length > 1406) throw new Error("The import batch is too large.");
+
+  const supabase = getSupabaseAdmin();
+  const now = new Date().toISOString();
+  const userId = toIntOrNull(access.user?.userId);
+  const result = { imported: 0, skipped: 0, failed: 0, rows: [] };
+
+  const allowedDateFields = new Set([
+    "order_received_at",
+    "scheduled_project_start",
+    "scheduled_project_end",
+    "install_start",
+    "install_end",
+  ]);
+
+  const [{ data: statuses, error: statusError }, { data: categories, error: categoryError },
+    { data: permitStatuses, error: permitError }, { data: welcomeStatuses, error: welcomeError }] =
+    await Promise.all([
+      supabase.from("proj_s_project_status").select("status_id, status_name, is_active"),
+      supabase.from("proj_s_building_categories").select("id, is_active"),
+      supabase.from("proj_s_permit_status").select("id, is_active"),
+      supabase.from("proj_s_welcome_call_status").select("id, is_active"),
+    ]);
+  if (statusError) throw new Error(statusError.message);
+  if (categoryError) throw new Error(categoryError.message);
+  if (permitError) throw new Error(permitError.message);
+  if (welcomeError) throw new Error(welcomeError.message);
+
+  const statusById = new Map((statuses || []).filter((item) => item.is_active !== false).map((item) => [String(item.status_id), item]));
+  const categoryIds = new Set((categories || []).filter((item) => item.is_active !== false).map((item) => String(item.id)));
+  const permitIds = new Set((permitStatuses || []).filter((item) => item.is_active !== false).map((item) => String(item.id)));
+  const welcomeIds = new Set((welcomeStatuses || []).filter((item) => item.is_active !== false).map((item) => String(item.id)));
+
+  for (let start = 0; start < rows.length; start += 25) {
+    const batch = rows.slice(start, start + 25);
+    const ids = batch.map((item) => String(item?.payload?.asana_task_id || "").trim()).filter(Boolean);
+
+    let existingById = new Map();
+    if (ids.length) {
+      const { data: existing, error: existingError } = await supabase
+        .from("proj_t_projects")
+        .select("id, asana_task_id")
+        .in("asana_task_id", ids);
+      if (existingError) {
+        const missingColumn = /asana_task_id/.test(existingError.message || "");
+        throw new Error(missingColumn
+          ? "The database is missing proj_t_projects.asana_task_id. Apply the developer SQL prerequisite before importing."
+          : existingError.message);
+      }
+      existingById = new Map((existing || []).map((item) => [String(item.asana_task_id), item]));
+    }
+
+    for (const item of batch) {
+      const rowKey = String(item?.rowKey || "").trim();
+      const csvRow = toIntOrNull(item?.csvRow);
+      const source = item?.payload && typeof item.payload === "object" ? item.payload : null;
+      const report = { rowKey, csvRow, status: "failed" };
+
+      if (!source) {
+        result.failed += 1;
+        report.reason = "Review payload is missing.";
+        result.rows.push(report);
+        continue;
+      }
+
+      const asanaTaskId = String(source.asana_task_id || "").trim();
+      const clientName = String(source.client_name || "").trim();
+      const statusId = toIntOrNull(source.status_id);
+      const status = statusId == null ? null : statusById.get(String(statusId));
+
+      if (!asanaTaskId) report.reason = "Missing Asana Task ID.";
+      else if (!clientName) report.reason = "Client name is required.";
+      else if (statusId == null || !status) report.reason = "A valid active Project Map status is required.";
+      else if (!canEditProjectStatus(access, statusId)) report.reason = "You cannot create projects in the selected status.";
+      else if (!hasValue(source.formatted_address) || !hasValue(source.address_line_1) || source.location_confirmed !== true) {
+        report.reason = "A confirmed Geoapify address with an address line is required.";
+      }
+
+      if (!report.reason) {
+        const buildingCategoryId = toIntOrNull(source.building_category_id);
+        const permitStatusId = toIntOrNull(source.permit_status_id);
+        const welcomeStatusId = toIntOrNull(source.welcome_call_status_id);
+        if (buildingCategoryId != null && !categoryIds.has(String(buildingCategoryId))) report.reason = "The selected building category is invalid or inactive.";
+        if (!report.reason && permitStatusId != null && !permitIds.has(String(permitStatusId))) report.reason = "The selected permit status is invalid or inactive.";
+        if (!report.reason && welcomeStatusId != null && !welcomeIds.has(String(welcomeStatusId))) report.reason = "The selected welcome-call status is invalid or inactive.";
+      }
+
+      if (!report.reason) {
+        const invalidDateField = [...allowedDateFields].find((field) => {
+          if (hasValue(source[`${field}_invalid`])) return true;
+          if (!hasValue(source[field])) return false;
+          const text = String(source[field]).trim();
+          const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (!match) return true;
+          const year = Number(match[1]);
+          const month = Number(match[2]);
+          const day = Number(match[3]);
+          const date = new Date(Date.UTC(year, month - 1, day));
+          return date.getUTCFullYear() !== year
+            || date.getUTCMonth() !== month - 1
+            || date.getUTCDate() !== day;
+        });
+        if (invalidDateField) {
+          report.reason = `The ${invalidDateField.replace(/_/g, " ")} value is invalid.`;
+        }
+      }
+
+      if (!report.reason) {
+        const subtotal = source.project_subtotal == null || source.project_subtotal === ""
+          ? null
+          : Number(source.project_subtotal);
+        if (subtotal != null && (!Number.isFinite(subtotal) || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(source.project_subtotal).trim().replace(/[$,\s]/g, "")))) {
+          report.reason = "The project subtotal is invalid.";
+        } else if ([
+          ["address_latitude", -90, 90],
+          ["site_latitude", -90, 90],
+          ["address_longitude", -180, 180],
+          ["site_longitude", -180, 180],
+        ].some(([field, min, max]) => {
+          const value = source[field];
+          const text = value == null ? "" : String(value).trim();
+          const number = Number(text);
+          return !text || !Number.isFinite(number) || number < min || number > max;
+        })) {
+          report.reason = "The confirmed address coordinates are missing or invalid.";
+        } else {
+          const existing = existingById.get(asanaTaskId);
+          if (existing) {
+            result.skipped += 1;
+            report.status = "skipped";
+            report.reason = "Already imported.";
+            report.existingProjectId = existing.id;
+            result.rows.push(report);
+            continue;
+          }
+
+          const payload = {
+            asana_task_id: asanaTaskId,
+            client_name: clientName,
+            formatted_address: String(source.formatted_address).trim(),
+            address_line_1: hasValue(source.address_line_1) ? String(source.address_line_1).trim() : null,
+            city: hasValue(source.city) ? String(source.city).trim() : null,
+            state: hasValue(source.state) ? String(source.state).trim() : null,
+            state_code: hasValue(source.state_code) ? String(source.state_code).trim() : null,
+            postal_code: hasValue(source.postal_code) ? String(source.postal_code).trim() : null,
+            country: hasValue(source.country) ? String(source.country).trim() : null,
+            address_latitude: source.address_latitude != null ? Number(source.address_latitude) : null,
+            address_longitude: source.address_longitude != null ? Number(source.address_longitude) : null,
+            site_latitude: source.site_latitude != null ? Number(source.site_latitude) : null,
+            site_longitude: source.site_longitude != null ? Number(source.site_longitude) : null,
+            location_source: "geoapify",
+            location_confirmed: true,
+            status_id: statusId,
+            dealer: hasValue(source.dealer) ? String(source.dealer).trim() : null,
+            building_category_id: toIntOrNull(source.building_category_id),
+            permit_status_id: toIntOrNull(source.permit_status_id),
+            welcome_call_status_id: toIntOrNull(source.welcome_call_status_id),
+            invoice_number: hasValue(source.invoice_number) ? String(source.invoice_number).trim() : null,
+            project_subtotal: subtotal,
+            project_notes: hasValue(source.project_notes) ? String(source.project_notes).trim() : null,
+            created_by: userId,
+            updated_by: userId,
+            created_at: now,
+            updated_at: now,
+          };
+
+          allowedDateFields.forEach((field) => {
+            const value = source[field];
+            if (hasValue(value)) {
+              const text = String(value).trim();
+              const date = new Date(text);
+              if (!Number.isNaN(date.getTime())) payload[field] = text;
+            }
+          });
+
+          const { data: inserted, error: insertError } = await supabase
+            .from("proj_t_projects")
+            .insert(payload)
+            .select("id")
+            .single();
+
+          if (insertError) {
+            if (insertError.code === "23505") {
+              const { data: raceWinner } = await supabase
+                .from("proj_t_projects")
+                .select("id")
+                .eq("asana_task_id", asanaTaskId)
+                .maybeSingle();
+              result.skipped += 1;
+              report.status = "skipped";
+              report.reason = "Already imported by this or another request.";
+              if (raceWinner?.id != null) report.existingProjectId = raceWinner.id;
+            } else {
+              result.failed += 1;
+              report.reason = insertError.message;
+            }
+          } else {
+            result.imported += 1;
+            report.status = "imported";
+            report.projectId = inserted.id;
+            existingById.set(asanaTaskId, { id: inserted.id, asana_task_id: asanaTaskId });
+            await logProjectStatusChanges(supabase, [{ projectId: inserted.id, fromStatusId: null, toStatusId: statusId }], userId);
+          }
+          result.rows.push(report);
+        }
+      }
+
+      if (report.reason && report.status === "failed") {
+        result.failed += 1;
+        result.rows.push(report);
+      }
+    }
+  }
+
+  return result;
 }
 
 /**

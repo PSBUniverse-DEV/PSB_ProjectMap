@@ -13,6 +13,7 @@ import LookupTableGrid from "../../components/LookupTableGrid";
 import RoleStatusTabsGrid from "../../components/RoleStatusTabsGrid";
 import ProjectMapSettingsPanel from "../../components/ProjectMapSettingsPanel";
 import RunStatusCascadeGrid from "../../components/RunStatusCascadeGrid";
+import AsanaImportWorkspace from "./AsanaImportWorkspace";
 
 // ─── Table Definitions ─────────────────────────────────────────────
 
@@ -227,6 +228,7 @@ export default function ProjectMapSetupView({ setup = {}, roles = [], roleStatus
       { key: "roleTabs", label: "Role Tabs", count: roles.length },
       // Not a lookup table: Project Map settings (proj_s_settings).
       { key: "generalSettings", label: "General Settings", count: Array.isArray(setup.settings) ? setup.settings.length : 0 },
+      { key: "asanaImport", label: "Asana Import", count: 0 },
     ],
     [setup, roles, cascadeRules]
   );
@@ -377,7 +379,7 @@ export default function ProjectMapSetupView({ setup = {}, roles = [], roleStatus
   const singularName = tableDef?.label?.replace(/s$/, "") || "Item";
 
   // ─── Custom Tab Components ────────────────────────────────
-  const isCustomTab = ["projectStatuses", "originAddresses", "states", "buildingCategories", "permitStatuses", "welcomeCallStatuses", "confirmationStatuses", "runStatuses", "paymentMethods", "roleTabs", "generalSettings", "statusCascade"].includes(activeTab);
+  const isCustomTab = ["projectStatuses", "originAddresses", "states", "buildingCategories", "permitStatuses", "welcomeCallStatuses", "confirmationStatuses", "runStatuses", "paymentMethods", "roleTabs", "generalSettings", "statusCascade", "asanaImport"].includes(activeTab);
 
   // "Finished" column for project and run statuses (proj_s_*_status.is_finished).
   const finishedColumn = {
@@ -577,6 +579,8 @@ export default function ProjectMapSetupView({ setup = {}, roles = [], roleStatus
       >
         {activeTab === "statusCascade" ? (
           <RunStatusCascadeGrid runStatuses={setup.runStatuses || []} projectStatuses={setup.projectStatuses || []} rules={cascadeRules} readOnly={readOnly} />
+        ) : activeTab === "asanaImport" ? (
+          <AsanaImportWorkspace setup={setup} />
         ) : activeTab === "generalSettings" ? (
           <ProjectMapSettingsPanel settings={setup.settings || []} readOnly={readOnly} />
         ) : activeTab === "roleTabs" ? (

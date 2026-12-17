@@ -164,6 +164,8 @@ export async function reverseGeocode(lat, lng) {
  */
 export async function forwardGeocode(query, limit = 50, options = {}) {
   if (!GEOAPIFY_API_KEY) {
+    const error = new Error("Geoapify API key is not configured.");
+    if (options.throwOnError) throw error;
     console.warn("[Geocoding] No Geoapify API key configured");
     return [];
   }
@@ -186,7 +188,9 @@ export async function forwardGeocode(query, limit = 50, options = {}) {
 
     const res = await fetch(url.toString());
     if (!res.ok) {
+      const error = new Error(`Geoapify request failed with status ${res.status}.`);
       console.error(`[Geocoding] Forward geocoding failed: ${res.status}`);
+      if (options.throwOnError) throw error;
       return [];
     }
 
@@ -209,6 +213,7 @@ export async function forwardGeocode(query, limit = 50, options = {}) {
     });
   } catch (err) {
     console.error("[Geocoding] Forward geocoding failed:", err);
+    if (options.throwOnError) throw err;
     return [];
   }
 }

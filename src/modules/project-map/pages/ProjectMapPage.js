@@ -18,7 +18,7 @@ export default async function ProjectMapPage() {
     loadPageAccess(PROJECT_MAP_PAGES.runMaster),
     loadPageAccess(PROJECT_MAP_PAGES.calendar),
     loadPageAccess(PROJECT_MAP_PAGES.analytics),
-    loadPageAccess(PROJECT_MAP_PAGES.setup),
+    loadPageAccess(PROJECT_MAP_PAGES.asanaImport),
   ]);
   if (!hasPageAccess) {
     return <ProjectMapAccessBlocked access={{ ...statusTabAccess, reason: "no-page-access" }} />;

@@ -8,7 +8,7 @@ import "./setup/setup-workspace.css";
 export const dynamic = "force-dynamic";
 
 export default async function ProjectMapAsanaImportPage() {
-  if (!(await loadPageAccess(PROJECT_MAP_PAGES.setup))) {
+  if (!(await loadPageAccess(PROJECT_MAP_PAGES.asanaImport))) {
     const access = await loadProjectStatusTabAccess();
     return <ProjectMapAccessBlocked access={{ ...access, reason: "no-page-access" }} page="Asana Import" />;
   }

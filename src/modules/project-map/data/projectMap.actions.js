@@ -81,6 +81,12 @@ async function requireSetupAccess() {
   }
 }
 
+async function requireAsanaImportAccess() {
+  if (!(await loadPageAccess(PROJECT_MAP_PAGES.asanaImport))) {
+    throw new Error("Your role does not have access to Asana Import.");
+  }
+}
+
 export async function createSetupRow(tableKey, row) {
   await requireSetupAccess();
   const { table, pk } = resolveSetupTable(tableKey);
@@ -1484,11 +1490,11 @@ export async function createProject(project) {
 /**
  * Import reviewed Asana project rows in bounded batches.
  * The browser may send only reviewed values; this action rebuilds the database
- * payload and rechecks Setup access, target status access, required fields,
- * lookup IDs, and the persistent Asana Task ID.
+ * payload and rechecks Asana Import card access, target status access, required
+ * fields, lookup IDs, and the persistent Asana Task ID.
  */
 export async function importAsanaProjects(rows) {
-  await requireSetupAccess();
+  await requireAsanaImportAccess();
   const access = await requireProjectMapAccess();
   if (!Array.isArray(rows) || !rows.length) throw new Error("At least one project row is required.");
   if (rows.length > 1406) throw new Error("The import batch is too large.");

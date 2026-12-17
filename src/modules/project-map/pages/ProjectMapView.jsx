@@ -20,7 +20,7 @@ import StopStatusPrompt from "../components/StopStatusPrompt";
 import FilterBar from "../components/FilterBar";
 import AddProjectForm from "../components/AddProjectForm";
 import MapSearch from "../components/MapSearch";
-import { splitRunAmounts, getStatusTabGroupIds, runStatusNameByKey, canEditProjectStatusId, canEditRunStatusName, canCommentAndAttach, isOwnFile, formatDisplayDate, getStaleProjects, getStaleRuns, getStaleAfterDays, PROJECT_MAP_PAGES } from "../data/projectMap.data";
+import { splitRunAmounts, getStatusTabGroupIds, runStatusNameByKey, canEditProjectStatusId, canEditRunStatusName, canCommentAndAttach, isOwnFile, formatDisplayDate, getStaleProjects, getStaleRuns, getStaleAfterDays } from "../data/projectMap.data";
 import FilterChips from "../components/FilterChips";
 import RunFilterPanel from "../components/RunFilterPanel";
 import RunFilterChips from "../components/RunFilterChips";
@@ -1646,9 +1646,6 @@ export default function ProjectMapView({ projects: initialProjects = [], statuse
         )}
         {canOpenPage("analytics") && (
           <button onClick={() => { startNavbarLoader(); router.push("/project-map/analytics"); }} style={{ padding: "6px 16px", fontSize: "12px", fontWeight: 400, border: "none", borderBottom: "2px solid transparent", background: "#fff", color: "#64748b", cursor: "pointer" }}>📊 Analytics</button>
-        )}
-        {canOpenPage("asanaImport") && (
-          <button onClick={() => { startNavbarLoader(); router.push(PROJECT_MAP_PAGES.asanaImport); }} style={{ padding: "6px 16px", fontSize: "12px", fontWeight: 400, border: "none", borderBottom: "2px solid transparent", background: "#fff", color: "#64748b", cursor: "pointer" }}>Asana Import</button>
         )}
         <button onClick={() => { startNavbarLoader(); router.push("/project-map/user-guide"); }} style={{ padding: "6px 16px", fontSize: "12px", fontWeight: 400, border: "none", borderBottom: "2px solid transparent", background: "#fff", color: "#64748b", cursor: "pointer" }}>User Guide</button>
       </div>

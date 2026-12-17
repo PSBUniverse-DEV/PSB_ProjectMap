@@ -66,6 +66,7 @@ const projectMapModule = {
   routes: [
     { path: "/project-map", page: "ProjectMapPage" },
     { path: "/project-map/setup", page: "ProjectMapSetupPage" },
+    { path: "/project-map/asana-import", page: "ProjectMapAsanaImportPage" },
     { path: "/project-map/run-master", page: "RunMasterPage" },
     { path: "/project-map/calendar", page: "RunCalendarPage" },
     { path: "/project-map/analytics", page: "ProjectMapAnalyticsPage" },

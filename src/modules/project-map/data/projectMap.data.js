@@ -138,6 +138,7 @@ export function formatDisplayDate(value, empty = "—") {
 export const PROJECT_MAP_PAGES = {
   map: "/project-map",
   setup: "/project-map/setup",
+  asanaImport: "/project-map/asana-import",
   runMaster: "/project-map/run-master",
   calendar: "/project-map/calendar",
   analytics: "/project-map/analytics",
